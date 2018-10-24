@@ -87,7 +87,9 @@ time.
 <div class="P2">
 
 <span id="Image1" class="fr1" style="height:6.86cm;width:13.095cm; padding:0; ">
+
 ![](https://raw.githubusercontent.com/wiki/Tclv/SBD-2018/Group25/fig2.png)
+
 </span>
 
 </div>
