@@ -49,8 +49,8 @@ But according to a report by Hortonworks,SQl shows better performance than DataF
 
 ## FINAL RESULTS
 <p>
-After deciding the two implementations(dataframe and sql) and required configuration parameters, We ran our spark application over the whole GDelt dataset. We found that cluster load and cpu time for each executor node was very similar for both implementations. Though, Dataframe implementation with only SQL Queries outperformed the other implementation by **4.3 mins.**
-The Dataframe implementation using queries to replace Map/Filter functions took 16.9 mins while other implementation took **12.6mins**.
+After deciding the two implementations(dataframe and sql) and required configuration parameters, We ran our spark application over the whole GDelt dataset. We found that cluster load and cpu time for each executor node was very similar for both implementations. Though, Dataframe implementation with only SQL Queries outperformed the other implementation by **4.3 mins**.
+The Dataframe implementation using queries to replace Map/Filter functions took 16.9 mins while other implementation took **12.6 mins**.
 
 The load graph for better implementation across all implementations can be viewed in the Figure below
 </p>
