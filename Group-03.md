@@ -11,7 +11,7 @@ On re running the RDD implementation in our local machine during Lab 2, we saw
 the correct time estimate of both the implementations and it should look
 something like
 
-![this](https://raw.githubusercontent.com/wiki/Tclv/SBD-2018/Group%203/RDDvDF.JPG). 
+![this](https://raw.githubusercontent.com/wiki/Tclv/SBD-2018/Group3/rddvdf.jpg). 
 
 Of course, the relative performance will vary depending on your code but if you find any plot that looks super weird or super different than this, kill all processes in your local, clear cache and re run the implementations ! 
 
@@ -35,7 +35,7 @@ Yes, it failed. Initilly, it was due to memory issue and network timeout issues 
 
 The previously mentioned errors were solved and the application ran successfully for 50,000 files but it was immensely slow for the entire dataset and we terminated the cluster when the running time crossed 30 minutes. On inspecting Ganglia, we observed a long period of no activity which was the reason why we had to increase executor heartbeat and network timeout to prevent the application from failing.
 
-![img](https://raw.githubusercontent.com/wiki/Tclv/SBD-2018/Group%203/RDDG.JPG), 
+![img](https://raw.githubusercontent.com/wiki/Tclv/SBD-2018/Group3/rddg.jpg), 
 
 It seemed quite inexplicable to us.  Furthermore, we checked Spark Stages to see the job that was slow and we observed that, again inexplicably, the bottleneck seemed to be a 'map' operation.  
 
@@ -63,7 +63,7 @@ Again, if you do the math, we expect our DF implementation to process 120,000 fi
 
 The Ganglia plot shows a nice peak, our proccess utilising more than 90% of the CPU Load. 
 
-![img](https://raw.githubusercontent.com/wiki/Tclv/SBD-2018/Group%203/DFG.JPG)
+![img](https://raw.githubusercontent.com/wiki/Tclv/SBD-2018/Group3/dfg.jpg)
 
 ### A word of advice.. 
 
