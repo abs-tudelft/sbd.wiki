@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>SBD_Lab2</title>
+  <style type="text/css">
+      code{white-space: pre-wrap;}
+      span.smallcaps{font-variant: small-caps;}
+      span.underline{text-decoration: underline;}
+      div.column{display: inline-block; vertical-align: top; width: 50%;}
+  </style>
+  <!--[if lt IE 9]>
+    <script src="//cdnjs.cloudflare.com/ajax/libs/html5shiv/3.7.3/html5shiv-printshiv.min.js"></script>
+  <![endif]-->
+</head>
+<body>
+<p><strong>Lab2 Report- Group No.19</strong></p>
+<p><strong>Lang Kang</strong></p>
+<p><strong>Student Number:</strong> <strong>4795245</strong></p>
+<p><strong>K.Lang@student.tudelft.nl</strong></p>
+<p><strong>Hong Lin</strong></p>
+<p><strong>Student Number:4937295</strong></p>
+<p><strong>H.LIN-11@student.tudelft.nl</strong></p>
+<p><strong>INTRODUCTION</strong></p>
+<p>In lab 2, we analyzed an entire GDelt 2.0 Global Knowledge Graph (GKG) data set and identify a way of processing it efficiently using Apache Spark and the Amazon Web Services (AWS). We used this data to construct a histogram of the topics that are most popular on a given day. Based on the program performance, we also analyzed the effect of different code design, spark configuration, choice of machines etc, trying our best to make the program achieve a balance between time and cost.</p>
+<p><strong>CODE DESIGN AND CONFIGURATION</strong></p>
+<p>In order to extract the 10 most popular topics per day from 3.7T GDelt dataset within half an hour, making the best of CPU and memory resources is highly important for us to ensure the efficiency of spark program. In addition, we must make the wide-dependency operations in our program as less as possible, which means the data to shuffle should be at its minimum quantity. Based on these necessary requirements, we design our code and cluster as follows.</p>
+<p>• Cluster Structure</p>
+<p>In this lab, We choose to use c4.8xlarge as our EC2 instance. C4.8xlarge has 36 vCPU, 60 GiB memory. It is optimized for compute-intensive workloads and is also very cost-effective, providing high performance at a low price. There are two types of deploy modes in spark, which are client mode and cluster mode. The former one will launch the driver outside the cluster while the later one launch driver inside cluster<a href="#fn1" class="footnote-ref" id="fnref1"><sup>1</sup></a>. In order to fully utilize our computing resource, we choose to deploy client mode due to an extra worker node.</p>
+<p>• Spark Configuration</p>
+<p>As mentioned in the beginning of this section, it is highly significant for us to assign per job to the all available resources in the cluster. Here, spark resource tuning is essentially a case for it. In our design, we add very important spark configuration parameters to the cluster, which is “[{&quot;classification&quot;:&quot;spark&quot;,&quot;properties&quot;:{&quot;maximizeResourceAllocation&quot;:&quot;true&quot;}}]”.</p>
+<p>Creating the cluster using the maximizeResourceAllocation property set to true means automatically tuning our clusters to use the most resources available<a href="#fn2" class="footnote-ref" id="fnref2"><sup>2</sup></a>. As mentioned before, each c4.8xlarge instance has 36 vCPUs and 60GiB of RAM available for use. Since we are going to leave 1 vCPU per node free as per the initial issue, this gives us a total cluster vCPU resources of: 20 x 35 vCPUs = 700vCPUs. For c4. x8large instance types, the maximum amount of RAM available for each node is controlled by the property “yarn.nodemanager.resource.memory-mb” located in the /etc/hadoop/conf/yarn-site.xml file, located on the master instance node. It is set by default to 53248 (even with the maximumResourcesAllocation enabled). This allows for some RAM to be left free on each node for other tasks such as system procedures, etc. (20 x 53248MB RAM) / 1024 (to convert to GiB) = 1040GiB RAM.</p>
+<p>Since each executor requires some memoryOverhead to account for things like VM overheads, interned strings, other native overheads, etc<a href="#fn3" class="footnote-ref" id="fnref3"><sup>3</sup></a>.[2] and the actual maximum memory set by executor-memory is typically 80% of this value, it is not a reasonable way for us to manually set a maximum value for each node. Therefore, setting maximizeResourceAllocation property set to true will help us utilize all resources, including the 720vCPUs and the total 1040GiB RAM, at their maximum extent automatically.</p>
+<p>• Code Design</p>
+<p>Our job is divided into three stages:</p>
+<p><img src="media/image1.png" style="width:3.02778in;height:3.54861in" /></p>
+<p><strong>Figure 1. Stages of Our Job (DAG)</strong></p>
+<p>In the first stage, we filter the dataset to remain data that includes both <em>date</em> and <em>topics</em>. When a word shows in the article, we only count it once, so we cut the count column of data and then use flatmap to generate proper records. In the second stage, using reduceByKey we count the number of times topics showed in one day. In the last stage, we combine all the topics by date and select the top 10 records of each day.</p>
+<p>Shuffle is the most significant contributor to distributed program’s time and space cost. It leads to data repartition, which involves disk IO and Internet IO (huge time cost). As a result, shuffle should be avoided as much as possible by using less wide-dependency operations like <em>groupBy .</em> At the beginning, we used GroupByKey in stage 3. This operation would cause data re-partition, which is ok when we test the program only on one month data, but intolerant when it comes to the whole dataset.</p>
+<p><img src="media/image2.png" style="width:6.27083in;height:0.58333in" /></p>
+<p><strong>Figure 2. Stage Condition Using groupByKey and one day’s data</strong></p>
+<p>After using combineByKey and treeSet to maintain data’s order, our program performance gets tremendous improvement.</p>
+<p><img src="media/image3.png" style="width:6.27083in;height:0.56944in" /></p>
+<p><strong>Figure 3. Stage Condition Using combineByKey and one day’s data</strong></p>
+<p>As we can see, the quantity of shuffle writing reduce from 96.3MB to 13.9MB when program running on 956 segments.</p>
+<p><strong>LAB RESULT AND ANALYSIS</strong></p>
+<p>Running on 1 c4.8x master and 20 c4.8x cores, our program took only 10 minutes to do calculation on the entire GDelt dataset and output the 10 most popular topics in everyday as several json files. Figure 1 shows the 3 stages in our spark program and Figure 2 shows the details for every stage.</p>
+<p><img src="media/image4.png" style="width:5.77083in;height:1.16667in" /></p>
+<p><strong>Figure 4. Performance of Our Spark Program</strong></p>
+<p>In the first stage, the program spent 6.4 minutes in reading data and mapping each record in dataset into the “((date, topic), 1)” format. This stage contained totally 126285 tasks, inputting 3.7T data and shuffle writing 71.9GB data.</p>
+<p>Then in the second stage, the program spent 3.5 minutes in reducing the dataset by key “(date, topic)” and mapping each record in the reduced result into “(date, (topic, count))” format. Here, “reduceByKey” is a wide-dependency operation and it made the program do shuffle read 71.9GB date and shuffle write 1562.2MB.</p>
+<p>Finally it took the program just 8 seconds to finish all tasks in the last stage, including combining records in the stage 1 result by key “date”, mapping the dataset into “(date, the 10 most popular topic list)” format and writing the final result into json files in S3. Here, the total output json file is 463.1KB and the wide-dependency operation “combineByKey” cost 1562.2MB space to do shuffle reading.</p>
+<p>The performance of our final spark program is much better than previous ones. Figure 5 and Figure 6 shows the performance of another two edition of our spark program. As mentioned in Code Design section, by comparing the DAG in Figure 1 with that in Figure 5(a) and comparing the performance in Figure 4 with that in Figure 6(a), we find that if we keep on using “groupByKey” -&gt; “map” -&gt; “sortBy” like Lab1, the quantity of shuffle writing and reading would still keep on a high level. The major reason that our current program edition could achieve a low shuffle quantity (86.9GB -&gt; 71.9GB) is that we replace the space and time cost operation “groupByKey” and “sortBy” into a less expensive operation “combineByKey”. And another interesting discovery from the comparison among Figure 1, 4 and Figure 5(b), 6(b) is that we could not write the 10 most popular topics per day in the entire dataset into a single json file because the “repartition(num=1)” operation would cause all data to be moved to a single machine and make that machine break down due to out of memory. What’s worse, the “repartition” operation also added a new stage into the whole DAG, which also caused the program to spend more time in finishing all its tasks. All the above deficiencies in our previous spark program encourage us to modify our program. And finally, our current edition of spark program achieved pretty satisfied performance.</p>
+<p><img src="media/image5.png" style="width:3.20798in;height:2.54688in" /> <img src="media/image6.png" style="width:2.90104in;height:2.55856in" /></p>
+<p><strong>Figure 5. DAG of two previously bad-performed spark programs</strong></p>
+<p><img src="media/image7.png" style="width:0.75521in;height:1.05955in" /> <img src="media/image8.png" style="width:4.95075in;height:1.09896in" /></p>
+<p><strong>Figure 6. Performance of Two Previously Bad-performed Spark Programs</strong></p>
+<p>Apart from running our current spark program on regular settings (1 c4.8x master and 20 c4.8x cores) and on the entire dataset, we also do some experiments on different size of data and on different number cores. Here are some interesting conclusions we discovered from the additional experiments.</p>
+<p><strong>Table 1. Relation between Number of Cores and Program Duration</strong></p>
+<table>
+<tbody>
+<tr class="odd">
+<td>Number of vCore</td>
+<td>Total Duration(s)</td>
+</tr>
+<tr class="even">
+<td>4*2</td>
+<td>426</td>
+</tr>
+<tr class="odd">
+<td>8*2</td>
+<td>207</td>
+</tr>
+<tr class="even">
+<td>16*2</td>
+<td>117</td>
+</tr>
+<tr class="odd">
+<td>32*2</td>
+<td>61</td>
+</tr>
+</tbody>
+</table>
+<p>• Relation between Number of Cores and Program Duration</p>
+<p>From Table 1, we notice that the number of cores and the total duration time of spark program are nearly in a negative linear relationship. It means that if the core number increases x percentage, then the time for the program to finish its task would almost decrease x percentage.</p>
+<p><strong>Table 2. Relation between Number of Cores and Stage Performance</strong></p>
+<table>
+<tbody>
+<tr class="odd">
+<td>Stage ID</td>
+<td>Number of vCore</td>
+<td>Duration(s)</td>
+<td>Task</td>
+<td>Input</td>
+<td>Output</td>
+<td>Shuffle Read</td>
+<td>Shuffle Write</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>4*2</td>
+<td>2</td>
+<td>16</td>
+<td></td>
+<td>3.8KB</td>
+<td>921.3KB</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>8*2</td>
+<td>2</td>
+<td>32</td>
+<td></td>
+<td>3.8KB</td>
+<td>1454.3KB</td>
+<td></td>
+</tr>
+<tr class="even">
+<td></td>
+<td>16*2</td>
+<td>1</td>
+<td>64</td>
+<td></td>
+<td>3.8KB</td>
+<td>2.2MB</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>32*2</td>
+<td>1</td>
+<td>128</td>
+<td></td>
+<td>3.8KB</td>
+<td>3.5MB</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>4*2</td>
+<td>22</td>
+<td>16</td>
+<td></td>
+<td></td>
+<td>219.8MB</td>
+<td>921.3KB</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>8*2</td>
+<td>13</td>
+<td>32</td>
+<td></td>
+<td></td>
+<td>226.5MB</td>
+<td>1454.3KB</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>16*2</td>
+<td>8</td>
+<td>64</td>
+<td></td>
+<td></td>
+<td>243.0MB</td>
+<td>2.2MB</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>32*2</td>
+<td>5</td>
+<td>128</td>
+<td></td>
+<td></td>
+<td>265.1MB</td>
+<td>3.5MB</td>
+</tr>
+<tr class="even">
+<td>0</td>
+<td>4*2</td>
+<td>402</td>
+<td>956</td>
+<td>22.6GB</td>
+<td></td>
+<td></td>
+<td>219.8MB</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>8*2</td>
+<td>192</td>
+<td>956</td>
+<td>22.6GB</td>
+<td></td>
+<td></td>
+<td>226.5MB</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>16*2</td>
+<td>108</td>
+<td>956</td>
+<td>22.6GB</td>
+<td></td>
+<td></td>
+<td>243.0MB</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>32*2</td>
+<td>55</td>
+<td>956</td>
+<td>22.6GB</td>
+<td></td>
+<td></td>
+<td>265.1MB</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table 3. Relation between Size of Data and Program Performance</strong></p>
+<table>
+<tbody>
+<tr class="odd">
+<td>Segment Number</td>
+<td>Size of Data</td>
+<td>Program Duration (s)</td>
+</tr>
+<tr class="even">
+<td>9748</td>
+<td>231.6GB</td>
+<td>52</td>
+</tr>
+<tr class="odd">
+<td>8792</td>
+<td>213.5GB</td>
+<td>40</td>
+</tr>
+<tr class="even">
+<td>956</td>
+<td>22.6GB</td>
+<td>11</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td>129.2MB</td>
+<td>9</td>
+</tr>
+</tbody>
+</table>
+<p>• Relation between Number of Cores and Number of Shuffle Task</p>
+<p>From Table 2, we discovered that the number of shuffle task (stage 1 and stage 2) is twice the value of the number of all available cores.</p>
+<p>• Relation between Number of Cores and Quantity of Shuffle Data</p>
+<p>Also from Table 2, it is interesting to notice that the quantity of shuffle data increases with the number of all available cores. The reason for this phenomenon is that the more cores the program can use, the more partitions it will make, and then the more data need to be shuffled.</p>
+<p>• Relation between Size of Data and Program Performance</p>
+<p>Based on Table 3, we ensure the negative relationship between size of data and the program duration time. But their relation seems not to be linear.</p>
+<p><strong>CODE BOTTLENECKS AND IMPROVEMENT</strong></p>
+<p>Although our program has already achieved pretty satisfied performance, we still notice some bottlenecks and improvable things in it.</p>
+<p>• Evaluation metric --the balance between time and cost (Machine Tuning)</p>
+<p>From lab 1, we design a metric to evaluate the balance between time and cost, which is money cost / program duration time.</p>
+<p>Currently, we utilized totally 21 (1 master+20 cores) c4.8xlarge machines to run our program on entire GDelt dataset. Although the time it cost was just 10 minutes, the value of our evaluation metric designed in lab 1 seems not to be the best. The following equation calculates the cost of machine we request:</p>
+<p>Cost=program duration* price per time * number of machine</p>
+<p>If we assume that all machines we request for are the same (which means the vCores numbers in all machine are equal) and the number of machines decreases x percentage, then the program duration will correspondingly increase x percentage according its negative linear relation between the number of available vCores. So we get the following equation to calculate new money cost:</p>
+<p>New_Cost=(1+x)*program duration* price per time * number of machine*(1-x)</p>
+<p>Then we know that, when we ensure the total available memory and CPU satisfy our big data analysis requirement (which means the decrease in machine number won’t lead to out of memory errors, etc), we can try to reduce the number of machine to make the money cost per time as low as possible. In addition, as long as the total requested machine memory and CPU could ensure the success of our program running, we can also try to use other low cost machines to achieve a better balance between time and money cost.</p>
+<p>• I/O, CPU and memory consumption (Apache Ganglia)</p>
+<p>In this lab, we run into some troubles at the beginning. Figure 7 records our failed attempt. It can be seen that the internal load of several nodes exceeded the warning ratio, which means the tasks were imbalanced distributed. We extracted this fragment from log -- “ org.apache.spark.shuffle. FetchFailedException: Failure while fetching StreamChunkId { streamId = 1219422856078 , chunkIndex=0} : java.lang.RuntimeException: Executor is not registered (appId=application_1540058558531_0001, execId=38)”. And after several times’ retry, stages finally crushed and the nodes with higher workload were terminated. We analysed the reason might be that “reduceByKey” caused data skew(Data with certain key is much larger than the other. As a result, the task assigned to proceed those partitions can easily become overloaded). This would lead to JVM crush and the attempt to shuffle read become a failure, then the executor would be lost. At the same time, some nodes were “blue”, indicating they didn’t have too much work and had to wait for the “busy nodes” finishing their job. Although it’s not a common scene during our experiment, we still come up with some ideas about how to solve it:</p>
+<p>First, try to reduce the size of data. We tried to use kryo serializer, trading time for space. But sadly the result was not profitable.</p>
+<p>Second, increase executor’s memory by assigning spark.executor.memory a higher value.</p>
+<p>Third, solve the data skew problem directly. It’s still a working progress. Null value may cause this problem, but after filtering the null records, problem remains. We are now thinking proceed the biased part separately(which is hard cause we can’t get it’s information before processing it) or optimize the partition strategy.</p>
+<p><img src="media/image9.jpg" style="width:1.86732in;height:1.94271in" /><img src="media/image10.jpg" style="width:1.79236in;height:1.90278in" /></p>
+<p><strong>Figure 7. Server Load Distribution When Facing The Upcoming Stage Failure</strong></p>
+<p><img src="media/image11.jpg" style="width:3.1229in;height:1.71354in" /><img src="media/image12.jpg" style="width:3.03558in;height:1.71042in" /></p>
+<p><strong>Figure 8. Internal Load and CPU Consumption of Heavy-loaded Machine</strong></p>
+<p>After properly modifying our design, we successfully got the analysis result from entire GDelt dataset. And the IO, CPU and memory performance on all c4.8xlarge machine was pretty well. Figure 9 shows the balanced task distribution among all machines. Figure 10 demonstrates the overall performance on CPU, IO and memory of the whole cluster. Our program made the best use of machines CPU and memories. Cluster load during the whole running period kept in an acceptable quantity. At the meantime, there were much free memory space left. It motivates us to request for cheaper machines with lower memory without impacting program performance. The big difference between network input and output within a short time further proved the efficiency and utility of our spark program.</p>
+<p><img src="media/image13.png" style="width:3.84948in;height:1.68229in" /></p>
+<p><strong>Figure 9. Balanced Task Distribution</strong></p>
+<p><img src="media/image14.png" style="width:6.27083in;height:2.73611in" /></p>
+<p><strong>Figure 10. CPU, IO and Memory Performance</strong></p>
+<p>From our point of view, our program has already achieved pretty desirable CPU and IO consumption. The first thing we need to do in the future is to find some more suitable machines to make the useless and free memory space decrease a bit, and thus saving us more money without program duration increasing too much.</p>
+<p>• Tuning Yarn/Spark configuration flags to best match the problem</p>
+<p>When we started to run our program on the entire dataset, we have ever tried to configure the spark and yarn into “maximumResourceAllocation” mode manually. What we did at that time is calculating the total availble vCores and memory size of 20 c4.8xlarge machines and then adding parameter “--executor-cores 35 --executor-memory 37g --conf spark.dynamicAllocation.maxExecutors=20 --conf maximizeResourceAllocation=true --conf spark.dynamicAllocation.enabled=true --conf spark.yarn.am.memoryOverhead=1g” into spark-submit. As mentioned in the Spark Configuration section, it is unreasonable to do that due to the unknown usage of vCores and memory in each machine.</p>
+<p>Therefore, we tuned the yarn/spark configuration flags into the single one, “maximumResourceAllocation=true”, when creating cluster. And this modification helped us to run our program on any kinds of machine and any size of GDelt data.</p>
+<section class="footnotes">
+<hr />
+<ol>
+<li id="fn1"><p><a href="https://spark.apache.org/docs/latest/cluster-overview.html"><span class="underline">https://spark.apache.org/docs/latest/cluster-overview.html</span></a><a href="#fnref1" class="footnote-back">↩</a></p></li>
+<li id="fn2"><p>Configure Spark (EMR 4.x Releases): <a href="http://docs.aws.amazon.com/ElasticMapReduce/latest/ReleaseGuide/emr-spark-configure.html#spark-dynamic-allocation"><span class="underline">http://docs.aws.amazon.com/ElasticMapReduce/latest/ReleaseGuide/emr-spark-configure.html#spark-dynamic-allocation</span></a><a href="#fnref2" class="footnote-back">↩</a></p></li>
+<li id="fn3"><p>Running Spark on yarn: <a href="http://spark.apache.org/docs/1.6.1/running-on-yarn.html"><span class="underline">http://spark.apache.org/docs/1.6.1/running-on-yarn.html</span></a><a href="#fnref3" class="footnote-back">↩</a></p></li>
+</ol>
+</section>
+</body>
+</html>
