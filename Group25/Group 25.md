@@ -25,7 +25,7 @@ implemenations.
 
 <div id="Image2" class="fr2" style="height:8.488cm;width:14.055cm; padding:0;  float:left; position:relative; left:0,048cm; top:0cm; ">
 
-![](https://raw.githubusercontent.com/wiki/Tclv/SBD-2018/Group%2025/Fig1.png)
+![](https://raw.githubusercontent.com/wiki/Tclv/SBD-2018/Group25/fig1.png)
 
 </div>
 
@@ -86,8 +86,9 @@ time.
 
 <div class="P2">
 
-<span id="Image1" class="fr1" style="height:6.86cm;width:13.095cm; padding:0;
-">![](https://raw.githubusercontent.com/wiki/Tclv/SBD-2018/Group%2025/Fig2.png)</span>
+<span id="Image1" class="fr1" style="height:6.86cm;width:13.095cm; padding:0; ">
+![](https://raw.githubusercontent.com/wiki/Tclv/SBD-2018/Group25/fig2.png)
+</span>
 
 </div>
 
