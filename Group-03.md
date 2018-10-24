@@ -11,7 +11,7 @@ On re running the RDD implementation in our local machine during Lab 2, we saw
 the correct time estimate of both the implementations and it should look
 something like
 
-![this](https://raw.githubusercontent.com/wiki/Tclv/SBD-2018/Group3/rddvdf.jpg). 
+![this](https://raw.githubusercontent.com/wiki/Tclv/SBD-2018/Group3/rddvdf.jpg)
 
 Of course, the relative performance will vary depending on your code but if you find any plot that looks super weird or super different than this, kill all processes in your local, clear cache and re run the implementations ! 
 
