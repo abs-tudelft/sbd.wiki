@@ -7,7 +7,11 @@ Although both our implementations were __good__, we made a mistake in estimating
 or some memory issues, we estimated that the time taken by our RDD implementation would grow exponentially with data. This is __WRONG__, as pointed out by Robin and Dorus, time for both implementations should grow approximately linearly.
 When you are running in your local, depending on your code, both implementations should give comparable performances.
 
-On re running the RDD implementation in our local machine during Lab 2, we saw the correct time estimate of both the implementations and it should look something like ![this](https://github.com/roynirmal/SuperComputing/blob/master/SBD-2018/Lab%202/RDDvDF.png). 
+On re running the RDD implementation in our local machine during Lab 2, we saw
+the correct time estimate of both the implementations and it should look
+something like
+
+![this](https://raw.githubusercontent.com/wiki/Tclv/SBD-2018/Group%203/RDDvDF.JPG). 
 
 Of course, the relative performance will vary depending on your code but if you find any plot that looks super weird or super different than this, kill all processes in your local, clear cache and re run the implementations ! 
 
@@ -31,7 +35,7 @@ Yes, it failed. Initilly, it was due to memory issue and network timeout issues 
 
 The previously mentioned errors were solved and the application ran successfully for 50,000 files but it was immensely slow for the entire dataset and we terminated the cluster when the running time crossed 30 minutes. On inspecting Ganglia, we observed a long period of no activity which was the reason why we had to increase executor heartbeat and network timeout to prevent the application from failing.
 
-![img](https://github.com/roynirmal/SuperComputing/blob/master/SBD-2018/Lab%202/RDDG.JPG), 
+![img](https://raw.githubusercontent.com/wiki/Tclv/SBD-2018/Group%203/RDDG.JPG), 
 
 It seemed quite inexplicable to us.  Furthermore, we checked Spark Stages to see the job that was slow and we observed that, again inexplicably, the bottleneck seemed to be a 'map' operation.  
 
@@ -57,7 +61,9 @@ fixed) | 10 nodes | 81 seconds | 59 seconds
 
 Again, if you do the math, we expect our DF implementation to process 120,000 files in around 12 minutes with 20 nodes __GREAT NEWS!__. Initially being prompted by out of memory error we increased the driver memory to 2G and executor memory to 4G (we tried lesser configuration, but our application did not run). The application processed the entire dataset in 11 minutes, as anticipated, out of which 4 minutes were taken by the nodes to communicate and 7 minutes for the stages of the scala job. This is sufficiently below the allocated run time of 30 minutes and cost of 12 USD. Hence, we confirmed that our DF implementation is __SUCCESSFUL__ :tada: :smile: in the task of processing the entire GDelt dataset. __6 points in the bag !! :sunglasses:__ 
 
-The Ganglia plot shows a nice peak, our proccess utilising more than 90% of the CPU Load. ![img](https://github.com/roynirmal/SuperComputing/blob/master/SBD-2018/Lab%202/DFG.JPG)
+The Ganglia plot shows a nice peak, our proccess utilising more than 90% of the CPU Load. 
+
+![img](https://raw.githubusercontent.com/wiki/Tclv/SBD-2018/Group%203/DFG.JPG)
 
 ### A word of advice.. 
 
