@@ -1,4 +1,4 @@
-#Super Computing For Big Data: Analyzing the GDELT 2.0 Events Dataset
+# Super Computing For Big Data: Analyzing the GDELT 2.0 Events Dataset
 
 ## Description
 In the previous lab assignment, we had developed a Scala application running on [Apache Spark](https://spark.apache.org/) which analysed a small segment of the [GDELT 2.0 Events DataSet](http://data.gdeltproject.org/gdeltv2/masterfilelist.txt) and produced a list of the top 10 topics for each day within the segment.
