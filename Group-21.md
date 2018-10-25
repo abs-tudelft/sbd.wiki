@@ -103,7 +103,7 @@ node
         instance as a master node, utilized with Spark’s default as well
         as with our own configuration. Processed the entire dataset in
         approximately 8 minutes leading to a respective Cost Per Segment
-        (CPS) of \(1.1\cdot 10^{-5} \$\). For the extraction of CPS we
+        (CPS) of $1.1e-5. For the extraction of CPS we
         used the EC2 spot pricelist; mulitplied the price per hour for
         each instance with the execution time and divided by the number
         of segments. Regarding our own configuration, we set the number
@@ -115,7 +115,7 @@ node
     
       - cluster of 20 c4.4xlarge worker nodes and a single m4.large
         instance as a master node. Processed the entire dataset in 14
-        minutes, leading to a respective CPS of \(9.5\cdot10^{-6} \$\).
+        minutes, leading to a respective CPS of $9.5e-6.
         Hence, lower cost per segment but still processing time below
         the aim of 30 minutes. Number of cores were again set to 5,
         number of executors to 59, the memory per executor to 9GB.
@@ -139,4 +139,3 @@ not had time to complete and may boost performance. These are making
 sense of advanced garbage collection statistics, Spark’s dynamic
 allocation and the optimal operations that perform a group by Date and
 return the top 10 topics per group based on count.
-
