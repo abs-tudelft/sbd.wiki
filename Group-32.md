@@ -266,11 +266,11 @@ EC2 Spot Pricing per minute for c4.x8.large instance = \$ 0.00485
 
 The cost analysis for the different full data set configuration is given below.
 
-|Configuration | Master Node | Core Nodes | Runtime(minutes) | Cost (\$)
-|--------------|--------------------------|--------------------------------|
-|        1    | m4.large x1  |       c4.x8.large x20      | 8 | 0.82
-|        2    |   m4.large x1 |    c4.x8.large x18     | 9 | 0.83
-|        3    |   m4.large x1 |     c4.x8.large x12     | 14 | 0.88
+|Configuration | Master Node | Core Nodes | Runtime(minutes) | Cost ($) |
+|--------------|-------------|------------|------------------|-------------|
+|        1    | m4.large x1  |       c4.x8.large x20      | 8 | 0.82 |
+|        2    |   m4.large x1 |    c4.x8.large x18     | 9 | 0.83 |
+|        3    |   m4.large x1 |     c4.x8.large x12     | 14 | 0.88 |
 
 From these results, picking the first configuration would be the most optimal solution as it achieves a better run time with a lower cost.
 
