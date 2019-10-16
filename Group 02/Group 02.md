@@ -9,7 +9,7 @@ In Lab 1 we have chosen our metric to be (total execution time[minutes])*(total 
 ## Optimizations Strategies
 Regarding the cloud execution there are two possible ways to optimize the overall efficiency of the application. By optimizing the application itself and by optimizing the cluster.
 
-Since we've chosen the DataFrame implementation, trying new serializers (like Kryo) or new shuffling algorithms was off the table. On the other hand, the shuffled data was insignificant (44GiB) compared to the whole dataset (4.1TiB), so even with significant reduction in the shuffled data wouldn't result in significant decrease in execution time. 
+Since we've chosen the DataFrame implementation, trying new serializers (like Kryo) or new shuffling algorithms was off the table. On the other hand, the shuffled data was insignificant (44GiB) compared to the whole dataset (4.1TiB), so even with significant reduction in the shuffled data wouldn't result in significant decrease in execution time.
 
 We focused mostly on the cluster configuration at AWS, because we were satisfied with the overall performance of the DataFrame implementation and with the available tools it was straightforward to spot the potential bottlenecks of the utilized computing cluster. According to our target compound metric and the identified bottlenecks, key areas were recognized where improvements could be made in perspective of the baseline configuration.
 ## AWS Configurations
@@ -33,6 +33,7 @@ As shown in the table below, the average CPU utilization of the cluster was arou
 
 ### Network Optimized Configuration (10 x c5n.18)
 AWS offers compute optimized nodes that have increased networking capabilities (c5n.*). Since we suspected a network bottleneck, we tried some of these.
+
 |                              	| Base Configuration                	|
 |------------------------------	|-----------------------------------	|
 | Master Instance              	| 1x c5.2xlarge                     	|
@@ -47,6 +48,7 @@ AWS offers compute optimized nodes that have increased networking capabilities (
 | Memory Utilization           	| 0.3T / 1.8T * 100 = 17%           	|
 | Price Per Hour (Master/Core) 	| $0.34/$3.88                       	|
 | Target Compound Metric       	| 3.47 * 10 * 3.88 + 0.34 = 134.976 	|
+
 For the full dataset we first tried 10 c5n.18 instances that have the parameters listed in the table. These nodes have significantly higher network speed per CPU core values.
 From the results though it can be seen that the peak network usage was 27.7GB/s which resulted in 22.16GB/s on each node. Since the instances have dedicated 100Gb/s networking, this is only ~25\% utilization. It looks like that there's no networking bottleneck anymore, but the CPU and the RAM are still not fully utilized.
 There's no network bottleneck on the instance side, but as Amazon claims, the network speed between the S3 storage service and EC2 is "up to 25Gb/s", and this is exactly where our test runs saturated.
