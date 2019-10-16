@@ -31,7 +31,7 @@ In the below table we show the time taken by this cluster to execute the load gi
 
 The cluster was performing worse compared to a single machine with jut two cores. Even though we could have expected an added bottleneck caused by the shuffles now taking place in an actual network instead of a single machine, this result seemed too bad to us. The program took more than 20 minutes to execute a load that the MacBook could complete in just 3, and ran out of HEAP memory after that mark with no apparent reason. Trying to solve this issue we investigated the SQL tab on the Spark History Server Web UI:
 
-<img src="./img/exec_plan.jpeg" alt="image" style="zoom:100%;" />
+<img src="./Group%2012/img/exec_plan.jpeg" alt="image" style="zoom:100%;" />
 
 ### Addressing Exchanges
 
