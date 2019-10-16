@@ -164,7 +164,7 @@ Initially, we tried with a cluster comprised of `5x c5n.9xLarge  `  nodes. These
 
 In the below figure we can see how even though the master node's load is close to 0% during the exchange, the rest of the nodes of the cluster go well over 100% load, causing a severe bottleneck and therefore not making the most out of the improved network speeds.
 
-![Server load with c5n.9xLarge](./Group 12/img/cpu_bottleneck.PNG)
+![Server load with c5n.9xLarge](./Group%2012/img/cpu_bottleneck.PNG)
 
 As a second option, we reached out of Amazon requesting some new type of server. For this second attempt at improving performance and (hopefully) also efficiency, we asked Amazon to provide us with instances of the `c5.18xLarge` server. This server boasts twice as many vCPUs as the `c4.8xLarge`, and 2.5 times faster network speeds. Even though Amazon did not supply us all the servers we asked for, we were still able to run the code on a cluster of 10 `c5.18xLarge`  servers, of which 9 were core nodes.
 
@@ -176,13 +176,13 @@ An important factor we will take into account while trying to maximize efficienc
 
 After adding the EMR costs in, the resulting formula for calculating the price for running our program on a certain cluster is calculated as detailed in the formula below.
 
-![Pricing formula](./Group 12/img/price_formula.PNG)
+![Pricing formula](./Group%2012/img/price_formula.PNG)
 
 After determining the price, we should check how the cluster behaves according to the parameter we will be optimizing, which is efficiency. By efficiency we refer to what colloquially could be called *bang for the buck* or simply price-performance ratio.  For calculating this parameter we have to relate the cost of our cluster during the run of the program and the time it took for it to complete.
 
 Trying to formalize the way we calculate that we will use the formula below
 
-![efficiency calculation formula](./Group 12/img/efficiency_formula.PNG)
+![efficiency calculation formula](./Group%2012/img/efficiency_formula.PNG)
 
 This way we get a number that, even though is not normalized to one, the bigger this number is, the more efficient in terms of how much performance we get per dollar our cluster is. Another thing to bear in mind is that for these calculations we only used the core nodes of the cluster, since for all of these configurations we could use the same `c4.8xLarge` master node. The results obtained are summarized in the table below.
 
@@ -209,7 +209,7 @@ Another thing to bear in mind is that due to the lack of these instances in the 
 
 The results of the most efficient run are shown below.
 
-![Efficient run performance](./Group 12/img/c5n_10x_18xlarge.PNG)
+![Efficient run performance](./Group%2012/img/c5n_10x_18xlarge.PNG)
 
 
 
