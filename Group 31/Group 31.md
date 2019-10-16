@@ -38,13 +38,13 @@ The run of the whole dataset consisted of 143435 segments when reading the data 
 Our final run on one master C4.x8large and 20 slaves of the same type is a run time of 5.1 minutes (including ~18 seconds for reading in the files). 3 runs where done with times [5.1, 5.0, 5.1]. Ganglia graphs show that the CPU and memory usage are not too high but the network is the biggest bottleneck, which is understandable when using DF/DS and 2 shuffle operations, and the low number of executor cores.
 
 On the two following pictures we can see the detailed breakdown of the execution time for one run.
-![][./Group 31/img1.png]
+![][./Group%2031/img1.png]
 
-![][./Group 31/img2.png]
+![][./Group%2031/img2.png]
 
 We looked into increasing the spark.executor.cores, thereby lowering the number of executors per instance and the total number of instances. This should lead to fewer I/O operations. When studying the resulting Ganglia graph, the network is indeed somewhat lower. However, the final result had a very similar run time.
 
-![][./Group 31/img3.png]
+![][./Group%2031/img3.png]
 ### Optimization in regards of metric from lab 1
 In lab 1 we set the metric as a blend of time, cost and quality. We therefore looked into whether we could sacrifice some time, that is make the execution time higher, by decreasing the number of slave nodes in our run. As the times should scale almost linearly, the total cost should be similar. However, we experienced quite a bit of losing our machines in our cluster during running because of being outbid by others. With fewer machines in our cluster, the likelihood of losing machines should be lower. Furthermore, with fewer required machines it should be more likely to get them at a better price. Currently all machines are bid on the spot with a maximum price as the on-demand price (~1.591\$). For 5 and 10 machines the spark.executor.instances are adjusted to the number of machines.
 
