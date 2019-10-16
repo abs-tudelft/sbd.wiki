@@ -73,7 +73,7 @@ In the following figures, the cpu, memory and network utilizations are presented
 In an attempt to increase the parallel computation in our cluster we decided to experiment with the number of executors per core node. To properly do that we had to split the resources of each node to accommodate the needs of the executors. We followed the advice provided by [Amazon](https://aws.amazon.com/blogs/big-data/best-practices-for-successfully-managing-memory-for-apache-spark-applications-on-amazon-emr/) and experimented with the following values:
 
 - *spark.executor.cores*: The number of cores that each executor should use. According to Amazon, assigning executors with a large number of virtual cores would lead to a low number of executors and, therefore, reduced parallelism, while assigning a low number of virtual cores would lead to a high number of executors, thus a larger amount of I/O operations. It was suggested to use 5 cores per executor, which in our case would lead to 7 executors per instance. This value was calculated as follows:
-    ![Figure 11a: metric](./Group 14/images/multiple-executors/calculations.gif)
+    ![Figure 11a: metric](./Group%2014/images/multiple-executors/calculations.gif)
 
 One virtual core is subtracted from the total number of virtual cores to be reserved for the Hadoop daemons.
 - *spark.executor.memory*: The total executor memory can be calculated by dividing the total RAM per instance by the number of executors per instance, again providing 1GB for the Hadoop daemons. This total executor memory includes both the executor memory and the overhead, thus spark.executor.memory was set equal to 90% of the total executor memory.  
@@ -82,7 +82,7 @@ One virtual core is subtracted from the total number of virtual cores to be rese
 - *spark.driver.cores*: This value was set equal to spark.executor.cores.
 - *spark.executor.instances*: This value can be calculated by multiplying the number of executors with the total number of instances, again reserving one executor for the driver.
 - *spark.default.parallelism*: The formula to calculate this value is the following: 
-  ![Figure 11b: metric](./Group 14/images/multiple-executors/parallelism.gif)
+  ![Figure 11b: metric](./Group%2014/images/multiple-executors/parallelism.gif)
 
 After appropriately calculating all the parameters presented above we experimented with 2,7, and 11 executors per instance. The results obtained can be seen in the following table . As it can be seen, when we used 2 executors per instance we obtained the worst results, probably because of reduced parallelism, while the best results were achieved when we increased the number of executors per instance to 7. This configuration complies with Amazon's suggestion of 5 cores per executor, yet the results obtained with the sole usage of the G1GC garbage collector prevailed in terms of execution time. Finally, the further increase of the number of executors did not lead to a further performance increase most probably due to I/O limitations of our cluster.
 
@@ -139,13 +139,13 @@ In addition, in a final attempt to leverage even more the capabilities of our in
 ## Metric optimization
 As it was mentioned in the report of the first lab assignment, we decided that in the metric to optimize we should take into account both the performance of the system and the cost of the machines used. As a result, we decided to maximize the following ratio:
  
- ![Figure 27: metric](./Group 14/images/metrics/metric.gif)
+ ![Figure 27: metric](./Group%2014/images/metrics/metric.gif)
  
  where 
  
-  ![Figure 28: throughput](./Group 14/images/metrics/throughput.gif)
+  ![Figure 28: throughput](./Group%2014/images/metrics/throughput.gif)
 
- ![Figure 29: cost](./Group 14/images/metrics/cost.gif)
+ ![Figure 29: cost](./Group%2014/images/metrics/cost.gif)
 
 
 To do so, we varied the number of core nodes used so that the price would decrease, at the expense of performance degradation of course. The configurations that provided the best results so far were tested, meaning 7 executors per node with the Garbage First Garbage Collector (G1GC) applied, for a varying number of core nodes, ranging from 10 to 20 with a step of 5. We attempted to retain the processing time lower or close to 10 minutes, so that the execution time could be still considered adequate. The results of our experimentation can be seen in the following table. The complete graphs of these executions can be found in the [respective images folders](https://github.com/rpytel1/supercomputing-labs/tree/master/lab2/images) of this repository.

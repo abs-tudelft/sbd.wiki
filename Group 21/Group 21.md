@@ -57,12 +57,12 @@ The graph shows the total execution time in seconds, but also *how much time eac
 
 ## Scaling the number of cores
 After seeing that the data size is a factor determining the total execution time, the next step was to scale the hardware. It was logical to assume that an increase in the number of cores per worker node would result in a faster execution time due to the assignment of more executors per worker node. The graph below shows for each data size the total execution time in seconds on a cluster with 2 worker nodes and different core sizes (scaling from  4, 8, 16 to 36 *vCores*).
-![graph2](./Group 21/md_images/scaling_numberofcores.png "Scaling of number of cores per worker node")
+![graph2](./Group%2021/md_images/scaling_numberofcores.png "Scaling of number of cores per worker node")
 Because Spark runs well on large data sets, we see a notable difference in the execution time as we increased the data size. For example, for one year of data the total time was 11 minutes (= 660 seconds) with `C4.8xlarge` core nodes, whereas the time on `C4.xlarge` or `C4.2xlarge` nodes this took over an hour. Because it took more than an hour, we terminated the cluster for the latter two and we therefore, do not have an *exact* execution time for those configurations. Changing the type of machines not only changed the number of vCores but also the memory. In essence this scaling meant that the executor containers running on nodes would have different CPU and memory power. This resulted in the trend that is visible.
 
 ## Scaling the number of worker nodes
 Now that we know that the cores affected the execution time considerably, we could analyse what the scaling behaviour would be when we increased the number of `C4.8xlarge` core nodes. For this, we looked at the behaviour of 2, 10 and 20 (core) workers for the given data sizes. The graph below shows that with a reasonable number of worker nodes we were able to run the cluster with the full data set.
-![graph1](./Group 21/md_images/scaling_numberofworkers.png "Scaling of worker nodes")
+![graph1](./Group%2021/md_images/scaling_numberofworkers.png "Scaling of worker nodes")
 *(The missing entry for 2 workers for the full data set is due to visibility. It took over an hour to run and hence was terminated to save $$)*
 
 If we want to run the cluster under an hour, we would not be able to do so with only 2 workers. As we saw before, it already takes more than an hour to process only one year.  When we scaled up the number of workers, it allowed us to run the full data set with 10 workers under 11 minutes (= 660 seconds). With 20 `C4.8xlarge` worker nodes this was even less clocking at 5.9 minutes (= 354 seconds).
@@ -75,11 +75,11 @@ We can thus see that the number of cores and the number of worker nodes affects 
 
 Ganglia allows us to see how the nodes within the cluster behaves. For example, the graph shows that for 10 `C4.8xlarge` core nodes not all the workers were used. In fact, two of them were barely used.
 
-![graph5](./Group 21/md_images/resources_per_node_10nodes.png "Resources per node for 10 workers")
+![graph5](./Group%2021/md_images/resources_per_node_10nodes.png "Resources per node for 10 workers")
 
 As we saw in the graph above from Ganglia, for 10 worker nodes the total available resources are not used which leads to unnecessary costs without much performance gain. Lowering the total worker nodes to less than 10 (to 8) showed that no worker nodes were left unused and each executor performs effectively a good number of tasks, as seen in the graphs below.
 
-![graph6](./Group 21/md_images/resources_per_node_8nodes.png "Resources per node for 8 workers")
+![graph6](./Group%2021/md_images/resources_per_node_8nodes.png "Resources per node for 8 workers")
 
 
 
@@ -87,12 +87,12 @@ Another interesting insight came from analysing the number of tasks running in p
 
 The graph below from Spark History Server shows the number of tasks running on a single node on a cluster with 10 nodes.
 
-![graph8](./Group 21/md_images/10nodes-tasks-per-executor.png "Resources per node")
+![graph8](./Group%2021/md_images/10nodes-tasks-per-executor.png "Resources per node")
 
 
 Comparing this to the graph below which is for 8 nodes, we can see that there are more tasks that run in parallel on the cluster with 8 worker nodes. This means that the cluster with 8 nodes utilises the execution containers better with our configuration more optimally.
 
-![graph8](./Group 21/md_images/task_per_executor.png "Resources per node")
+![graph8](./Group%2021/md_images/task_per_executor.png "Resources per node")
 
 This further indicates that 8 worker nodes is a better configuration as compared to 10 worker nodes.
 
@@ -100,7 +100,8 @@ This further indicates that 8 worker nodes is a better configuration as compared
 
 This insight meant that we could change the configuration to optimise performance. To be consistent with our meaning of performance,  we used a performance metric defined as:
 
-<img src="./md_images/performance_metric.png" alt="performance metric" title="performance metric"  />
+<img src="./Group%2021/md_images/performance_metric.png" alt="performance 
+metric" title="performance metric"  />
 
 
 
