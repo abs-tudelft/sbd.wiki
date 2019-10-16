@@ -117,9 +117,8 @@ We decided to scale up with the c4.8xLarge and c5.18xLarge machines since we wer
 | 44                  | 5GB             | 3                            | 8GB           | 7.5 minutes    |
 | 20                  | 11600MB         | 6                            | 8GB           | 7 minutes      |
 
-![Ganglia from above experiments](./Group%2013/ganglia_config_tuning.png)**Fig.
-3:** *Ganglia dashboard showing resource utilization for each of the above
-experiments*
+![Ganglia from above experiments](./Group%2013/ganglia_config_tuning.png)
+**Fig. 3:** *Ganglia dashboard showing resource utilization for each of the above experiments*
 
 **The good:** Balanced executors showed similar performance as the default spark settings. We see that having more than 5 cores per executor degrades CPU utilization.
 
@@ -152,10 +151,10 @@ We used a configuration as follows:
 - 7970 MB of executor memory
 - 8GB of driver memory
 
-![Ganglia dashboard for full dataset on 18 c4.8xLarge Nodes](./Group
-13/ganglia_full_data.png)
-![Ganglia dashboard for full dataset on 18 c4.8xLarge Nodes](./Group
-13/memory_c4.png)
+![Ganglia dashboard for full dataset on 18 c4.8xLarge
+Nodes](./Group%2013/ganglia_full_data.png)
+![Ganglia dashboard for full dataset on 18 c4.8xLarge
+Nodes](./Group%2013/memory_c4.png)
 
 **Fig. 4:** *Ganglia dashboard during processing the full dataset on 18 c4.8xLarge Nodes shows high network latency*
 
@@ -165,8 +164,8 @@ The bottleneck of the above run was the network latency due to large number of n
 
 We first tested out this theory with 5 nodes of the c5 instance. It took about 7.4 minutes which is more than it took for the c4 run, but it cost lesser because of the reduced number of nodes. It also has much lesser network latency due to superior ethernet ports and reduced number of nodes.
 
-![Ganglia dashboard for full dataset on 5 c5.18xLarge Nodes](./Group
-13/memory_c5.png)
+![Ganglia dashboard for full dataset on 5 c5.18xLarge
+Nodes](./Group%2013/memory_c5.png)
 
 **Fig. 5:** *We can clearly see the reduction in network on the 5 C5.18xLarge machines as compared to the 18 c4 machines*
 
