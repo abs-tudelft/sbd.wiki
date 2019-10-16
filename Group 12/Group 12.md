@@ -6,7 +6,7 @@ Date: 07/10/2019
 
 This blog post describes how we analyzed an optimized our existing local single-machine GDELT Wordcount implementation to run and scale on a cluster of Amazon Elastic Map Reduce nodes.
 
-For this second assignment we chose the Dataset implementation over the RDD one since as concluded in the previous assignment we expect the dataset implementation to scale up much better than its RDD counterpart for a decently big amount of data (± 4.5 TB) to be processed, as is the case for this second assignment. 
+For this second assignment we chose the Dataset implementation over the RDD one since as concluded in the previous assignment we expect the dataset implementation to scale up much better than its RDD counterpart for a decently big amount of data (± 4.5 TB) to be processed, as is the case for this second assignment.
 
 As for the chosen location of our EMR cluster, just two options were available if one of the goals is maximizing efficiency or performance. With the GDELT S3 dataset residing in the East Coast of the United States, the choice was limited to either Ohio or North Virginia. After analyzing both alternatives we decided to host our cluster in Ohio given the consistently lower prices per instance observed in these datacenters.
 
@@ -14,7 +14,7 @@ In the end, we fulfilled the assignment's requirements by running the code in th
 
 ## Naïve execution
 
-At first we tried to run the code with no changes respecting the submitted implementation of the first assignment. The only alteration of the code was to change the location of the dataset from the internal storage of our machines to the S3 path of the files. 
+At first we tried to run the code with no changes respecting the submitted implementation of the first assignment. The only alteration of the code was to change the location of the dataset from the internal storage of our machines to the S3 path of the files.
 
 ### Initial measurements
 
@@ -56,7 +56,7 @@ val groupedData = filteredDS
 
 
 
-- The `orderBy(desc("count"))` was improperly placed since the [`collect_list`](https://spark.apache.org/docs/latest/api/scala/index.html#org.apache.spark.sql.functions$@collect_list(e:org.apache.spark.sql.Column):org.apache.spark.sql.Column) function performed on the next line does not guarantee to maintain the order of the rows. We should therefore move the ordering further down in the code after the `collect_list` has already been performed, this way, we know that the order of the dataset is going to be untouched, and since the order operation is done after the `groupBy(date)`, all the data will be already clustered in the same node, saving us the need for one exchange.  
+- The `orderBy(desc("count"))` was improperly placed since the [`collect_list`](https://spark.apache.org/docs/latest/api/scala/index.html#org.apache.spark.sql.functions$@collect_list(e:org.apache.spark.sql.Column):org.apache.spark.sql.Column) function performed on the next line does not guarantee to maintain the order of the rows. We should therefore move the ordering further down in the code after the `collect_list` has already been performed, this way, we know that the order of the dataset is going to be untouched, and since the order operation is done after the `groupBy(date)`, all the data will be already clustered in the same node, saving us the need for one exchange.
 - The `orderBy("date")` was included in the first assignment as nothing more than a way of presenting the results ordered when printing them to the standard output or a file. When operating in a distributed environment with multiple machines holding different partitions of data, collecting all the data on the same node just so it can be saved in order is not feasible nor is it scalable. In this distributed environment we will save the result in a distributed manner to different files residing in the S3 distributed file system, so no order can be guaranteed there. We can therefore get rid of this line and reduce the number of exchanges in our code to two.
 
 After all these modifications the resulting code looks as follows:
@@ -76,7 +76,7 @@ After all these modifications the resulting code looks as follows:
 Having corrected the issues we re-run the program with the same EMR cluster on 1000 segments. Just these little improvements made the code run in just over 10 minutes with no memory errors of any kind.
 
 ### Addressing coarse-grained parallelism
-After reviewing the remaining part of the implementation it was brought to our attention that the use of functions not present in the `spark.sql.functions` API could limit the concurrency of our program and hinder its performance significantly when the volume of the input data increased. 
+After reviewing the remaining part of the implementation it was brought to our attention that the use of functions not present in the `spark.sql.functions` API could limit the concurrency of our program and hinder its performance significantly when the volume of the input data increased.
 
 ```scala
 // Filter out null rows and rows with a allNames field being null
@@ -97,7 +97,7 @@ val filteredDS = formattedData.filter(x => !filteredTopics.contains(x._2))
 
 Two issues come to mind when looking at our implementation:
 
-1. The `null` filter for rows operates on rows which need to be serialized in order execute.  Lambda operations are not intended to be used alongside the Dataframe API, hence the multiple serialization and deserialization operations present in our physical execution plan. 
+1. The `null` filter for rows operates on rows which need to be serialized in order execute.  Lambda operations are not intended to be used alongside the Dataframe API, hence the multiple serialization and deserialization operations present in our physical execution plan.
 2. The `flatMap` function is not a member of the SQL API, therefore the operations performed operations inside it are sequential, causing significant slowdown because of the relatively large `allNames` column operated upon. Also we made use of the Scala `split` operator instead of the SQL API function.
 
 To fix both of these issues with the aim of making a more proper usage of the Dataframe API we tweaked the code as follows:
@@ -108,7 +108,7 @@ To fix both of these issues with the aim of making a more proper usage of the Da
 
 ```scala
 .filter('allNames.isNotNull && 'allNames != "")
-.select(date_format('date, "yyyy-MM-dd").as("date"), 
+.select(date_format('date, "yyyy-MM-dd").as("date"),
         explode(split('allNames, ";")).as("names"))
 .withColumn("topic", element_at(split('names, ","), 1))
 .drop('names)
@@ -154,35 +154,35 @@ We experimented with some other options to improve the performance for the same 
 | Full dataset | `20x c4.8xLarge` | 5.0 minutes | distinct topic mentions in article |
 
 ## Finding additional bottlenecks using Apache Ganglia
-The Spark History Server depicts the initial `groupBy` shuffle phase as the most time intensive step, taking almost 4.5 minutes out of the total 5.2. This is confirmed by Ganglia showing 100% network utilization in this phase. The network utilization of one `c4.8xLarge` server is shown in the figure below. We can observe that the server is constantly hitting its max transfer speed at 1 GBps. 
+The Spark History Server depicts the initial `groupBy` shuffle phase as the most time intensive step, taking almost 4.5 minutes out of the total 5.2. This is confirmed by Ganglia showing 100% network utilization in this phase. The network utilization of one `c4.8xLarge` server is shown in the figure below. We can observe that the server is constantly hitting its max transfer speed at 1 GBps.
 
 Since this shuffle stage was making up a huge part of our execution time, we decided to tackle the issue by selecting a cluster with faster network speeds with the aim of getting just a slightly higher price, hopefully compensated by a big reduction in runtime.
 
-![Network Bottleneck](./img/network_bottleneck.png)
+![Network Bottleneck](./Group 12/img/network_bottleneck.png)
 
 Initially, we tried with a cluster comprised of `5x c5n.9xLarge  `  nodes. These nodes offer a network performance speed of 50 Gbps, 5 times as fast as the previously used `c4.8xLarge`  nodes, while having the same vCPU count. As it turns out, even though the network speed was faster, the small amount of nodes in the cluster meant that performance experienced a new bottleneck: CPU power. Checking Ganglia we could see that all of our core servers were experiencing a load higher than 100%, therefore limiting the benefits of the higher transfer speeds.
 
 In the below figure we can see how even though the master node's load is close to 0% during the exchange, the rest of the nodes of the cluster go well over 100% load, causing a severe bottleneck and therefore not making the most out of the improved network speeds.
 
-![Server load with c5n.9xLarge](./img/cpu_bottleneck.PNG)
+![Server load with c5n.9xLarge](./Group 12/img/cpu_bottleneck.PNG)
 
-As a second option, we reached out of Amazon requesting some new type of server. For this second attempt at improving performance and (hopefully) also efficiency, we asked Amazon to provide us with instances of the `c5.18xLarge` server. This server boasts twice as many vCPUs as the `c4.8xLarge`, and 2.5 times faster network speeds. Even though Amazon did not supply us all the servers we asked for, we were still able to run the code on a cluster of 10 `c5.18xLarge`  servers, of which 9 were core nodes. 
+As a second option, we reached out of Amazon requesting some new type of server. For this second attempt at improving performance and (hopefully) also efficiency, we asked Amazon to provide us with instances of the `c5.18xLarge` server. This server boasts twice as many vCPUs as the `c4.8xLarge`, and 2.5 times faster network speeds. Even though Amazon did not supply us all the servers we asked for, we were still able to run the code on a cluster of 10 `c5.18xLarge`  servers, of which 9 were core nodes.
 
 ## Optimizing our parameter from Lab1
 
-Back in Lab1, we decided that a good parameter to optimize would be the cluster's efficiency. We could have decided to optimize performance, however optimizing this parameter could render us credit-less in no time. Cost alone is not a good parameter to optimize since by choosing the worst servers we could maybe pay less but the runtime of the system might be unacceptable. We consider that optimizing for efficiency strikes the balance between these other two approaches and represents a good parameter to maximize. 
+Back in Lab1, we decided that a good parameter to optimize would be the cluster's efficiency. We could have decided to optimize performance, however optimizing this parameter could render us credit-less in no time. Cost alone is not a good parameter to optimize since by choosing the worst servers we could maybe pay less but the runtime of the system might be unacceptable. We consider that optimizing for efficiency strikes the balance between these other two approaches and represents a good parameter to maximize.
 
 An important factor we will take into account while trying to maximize efficiency is the additional charges from the EMR instance prices. Even though these prices turned out to be the same for all the instances tested, they are applied on a per-instance basis. That means that we would be paying twice as much for using a 20 server cluster instead of a 10 server one in terms of EMR taxes. This is a clear fact to exploit in order to maximize our optimizing parameter.
 
 After adding the EMR costs in, the resulting formula for calculating the price for running our program on a certain cluster is calculated as detailed in the formula below.
 
-![Pricing formula](./img/price_formula.PNG)
+![Pricing formula](./Group 12/img/price_formula.PNG)
 
 After determining the price, we should check how the cluster behaves according to the parameter we will be optimizing, which is efficiency. By efficiency we refer to what colloquially could be called *bang for the buck* or simply price-performance ratio.  For calculating this parameter we have to relate the cost of our cluster during the run of the program and the time it took for it to complete.
 
 Trying to formalize the way we calculate that we will use the formula below
 
-![efficiency calculation formula](./img/efficiency_formula.PNG)
+![efficiency calculation formula](./Group 12/img/efficiency_formula.PNG)
 
 This way we get a number that, even though is not normalized to one, the bigger this number is, the more efficient in terms of how much performance we get per dollar our cluster is. Another thing to bear in mind is that for these calculations we only used the core nodes of the cluster, since for all of these configurations we could use the same `c4.8xLarge` master node. The results obtained are summarized in the table below.
 
@@ -197,7 +197,7 @@ This way we get a number that, even though is not normalized to one, the bigger 
 | `12x c5n.18xLarge`   | 4 min   | $1.166/hr      | $0.27/hr  | $1.1488    | 0.2176     |
 | `14x c5n.18xLarge`   | 3.7 min | $1.166/hr      | $0.27/hr  | $1.2397    | 0.2180     |
 
-As it turns out, our initial run with `20x c4.8xLarge` servers is not that bad when compared to our final winner in terms of efficiency. Our initial idea of looking for servers with higher overall network speed turned out to be a good one to follow. 
+As it turns out, our initial run with `20x c4.8xLarge` servers is not that bad when compared to our final winner in terms of efficiency. Our initial idea of looking for servers with higher overall network speed turned out to be a good one to follow.
 
 We initially tried with the `c5n.9xLarge` servers, offering an advertised 50 Gbps throughput. Even though these speeds are much higher that the original server's, the `c5n.9xLarge` have the same amount of cores and memory as our original servers, hence the poor performance when using less servers to tackle the same load.
 
@@ -205,11 +205,11 @@ Things change however when we take servers with both a higher network bandwidth 
 
 Lastly, we tried the top-of-the-line `c5n.18xLarge` servers. Even though the price of these servers is much higher than that of the c4's, these servers have twice as many cores and 10 times faster advertised network speeds. As it turns out, by using half the number of servers (10 as opposed to 20), we are able to pay half the EMR instance tax, and balance for that extra EC2 cost. In the end, the clearly more expensive `10x c5n.18xLarge` cluster ends up being the most efficient of all the clusters tested, as well as providing amazing performance while doing so, shaving off more than 1 minute compared to our benchmark cluster.
 
-Another thing to bear in mind is that due to the lack of these instances in the Ohio datacenters, we had to run the `c5n`clusters at the Virginia datacenter, where the spot prices are on average much higher than the Ohio ones. This means that our final winner would have an even bigger advantage if we chose the Virginia prices for the `c4.8xLarge` cluster. 
+Another thing to bear in mind is that due to the lack of these instances in the Ohio datacenters, we had to run the `c5n`clusters at the Virginia datacenter, where the spot prices are on average much higher than the Ohio ones. This means that our final winner would have an even bigger advantage if we chose the Virginia prices for the `c4.8xLarge` cluster.
 
 The results of the most efficient run are shown below.
 
-![Efficient run performance](./img/c5n_10x_18xlarge.PNG)
+![Efficient run performance](./Group 12/img/c5n_10x_18xlarge.PNG)
 
 
 
@@ -222,9 +222,9 @@ The results of the benchmark cluster (`20 x c4.8xLarge`) are shown below. Both t
 | **Runtime** | 30 min | 5.4 min      |
 | **Price**   | $12    | $1.0206      |
 
-![Pricing details](./img/pricing.png)
+![Pricing details](./Group 12/img/pricing.png)
 
-![Time per step](./img/history_server.png)
+![Time per step](./Group 12/img/history_server.png)
 
 Source code of final implementation
 
@@ -288,8 +288,8 @@ object DatasetImplementation {
     import spark.implicits._
 
     // Filter out topics not fitting the topic criteria
-    val filteredTopics = Seq("Type ParentCategory", 
-                             "Associated Press", 
+    val filteredTopics = Seq("Type ParentCategory",
+                             "Associated Press",
                              "Audio Described")
 
     val ds = spark.read
@@ -301,7 +301,7 @@ object DatasetImplementation {
       .load("s3://gdelt-open-data/v2/gkg/*.gkg.csv")
       .as[GDELT_data]
       .filter('allNames.isNotNull && 'allNames != "")
-      .select(date_format('date, "yyyy-MM-dd").as("date"), 
+      .select(date_format('date, "yyyy-MM-dd").as("date"),
               explode(split('allNames, ";")).as("names"))
       .withColumn("topic", element_at(split('names, ","), 1))
       .drop('names)
@@ -324,7 +324,3 @@ object DatasetImplementation {
   }
 }
 ```
-
-
-
-

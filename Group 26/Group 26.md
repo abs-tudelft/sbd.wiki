@@ -7,22 +7,22 @@ In our final implementation of lab 1, we ordered the entire dataset before group
 
 The second improvement was to utilize the columns in Dataframes in a more efficient way. In our implementation, we first put the date and all topics corresponding to that date in the first column. We decided to split this that column into two. The result of this can be seen in the following image. The thought behind this is that Spark can now optimize operations, such as grouping or aggregating, more efficiently. 
 
-![Column optimization](./images/column_optimization.png)
+![Column optimization](./Group 26/images/column_optimization.png)
 
 In the spark history server we notice the improvement clearly. The first two images are the 2 jobs necessary for the first implementation without the initial improvements. This involved two different jobs and was very convoluted. The last image shows the DAG diagram after implementing the initial improvements.
  
 
-![Old Job 1](./images/dataframe_old/old_job1_graph.png)
+![Old Job 1](./Group 26/images/dataframe_old/old_job1_graph.png)
 
 *Before improvement, job 1*
 
 
 
-![Old Job 2](./images/dataframe_old/old_job2_graph.png)
+![Old Job 2](./Group 26/images/dataframe_old/old_job2_graph.png)
 
 *Before improvement, job 2*
 
-![Mew Job](./images/dataframe_new/new_job1_stages.png)
+![Mew Job](./Group 26/images/dataframe_new/new_job1_stages.png)
 
 *After improvement*
 
@@ -35,7 +35,7 @@ The second improvement we did was to remove a map operation that was done after 
 ### Filtering
 The final optimization we did was to remove any items with a very low count from the process. It is highly unlikely that a topic that appears less than 3 times is in the top 10 of the most frequent topics of a day. That is why we thought it was reasonable to remove those topics using a filter. More topics can be removed, but we did not want to corrupt the result in any way, so we chose to only remove topics that have a count less than three. In our test, the extra filter results in a dataset that is 10 times smaller. This has as consequence that less data has to be shuffled and sorted, which results in a faster execution.
 
-![Count filter](./images/count_filter.png)
+![Count filter](./Group 26/images/count_filter.png)
 
 *Showing the decrease of processed data using the filter.*
 
@@ -62,9 +62,9 @@ The entire dataset ran in 274.1692 seconds. The results look all right, as it in
 
 We tried to increase the driver and executor memory, since Ganglia showed that a lot of memory was unused. However, this introduced a bottleneck somewhere, since the result was ~1 minute slower. YARN mode also turned out to be slower (```--master yarn``` as spark-submit argument). Unfortunately, all the tweaks to the parameters turned out to result in a slower result. In the end, we kept with the ```--executor-memory 2g --driver-memory 2g``` configuration arguments. Below are some Ganglia results of our runs using the entire dataset (5 runs in total).
 
-![Load distribution](./images/final_load_distribution.png)
-![CPU usage](./images/final_cpu.png)
-![Memory usage](./images/final_memory.png)
-![Aggregated load](./images/final_load.png)
+![Load distribution](./Group 26/images/final_load_distribution.png)
+![CPU usage](./Group 26/images/final_cpu.png)
+![Memory usage](./Group 26/images/final_memory.png)
+![Aggregated load](./Group 26/images/final_load.png)
 
 

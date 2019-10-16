@@ -13,7 +13,7 @@ This [assignment](https://github.com/Tclv/SBD-tudelft/blob/master/doc/manual.md#
 
 It is important to keep in mind the distribution of the data when designing a speedy DAG. Taking the 18th February 2015 as an example we can visualize the distribution of what topics are being discussed according to their frequency.
 
-![](images/Screen%20Shot%202019-10-12%20at%2011.30.33%20AM.png)
+![](./Group 33/images/Screen%20Shot%202019-10-12%20at%2011.30.33%20AM.png)
 
 On this day, just 1% of the topics cover 25% of all the mentions.
 
@@ -38,7 +38,7 @@ After comparing the performance of an RDD and DataFrame implementation from lab 
 
 We can see that, initially, all this great optimization used in the DataFrame implementation incurs some overhead. As the application scales, it looks like it will quickly become faster than the RDD.
 
-![](images/Screen%20Shot%202019-10-12%20at%207.49.23%20PM.png)
+![](./Group 33/images/Screen%20Shot%202019-10-12%20at%207.49.23%20PM.png)
 
 
 
@@ -52,7 +52,7 @@ Optimizing the c4.8xlarge nodes:
 Achieving fast results with this configuration involves balancing the size of the executors to get the benefit of running multiple tasks in same JVM AND leave enough memory overhead for OS/Hadoop daemons.
 In order to optimize our code to a maximum, and ensure that all requested resources are utilized (CPU and memory), various Spark  parameters must be set. Our first approach consisted of using EMR's "maximizeResourceAllocation", however, the benefits were not as expected, and the CPU utilization was still not optimal, operating at ~50%.
 
- ![Test Image 1](pictures/Graph_initial_c4.8.png)
+ ![Test Image 1](./Group 33/pictures/Graph_initial_c4.8.png)
 
  We therefore decided on setting the key parameters manually:
 - spark.executor.memory
@@ -71,11 +71,11 @@ After trying the first 2 solutions, and getting results similar to our first app
 * --num-executors= 19x9+8=179 (ensures that the max number of executors are launched)  spark.yarn.executor.memoryOverhead=0.1x62464M=6246  *(off heap overhead from default equation is 0.1 x executor memory)*
 * --executor-memory= (62464-6246)/9= 56218M/9= 6246M
 * --spark.default.parallelism= spark.executor.instances x spark.executor.cores=179x4=716
- ![Test Image 1](pictures/c4.8xlarge.png)
+ ![Test Image 1](./Group 33/pictures/c4.8xlarge.png)
 
   *(We tried tuning the parameters values, however, the CPU utilization obtained at these values was the most optimal )*
 
- ![Test Image 1](pictures/Graph2_c4.8.png)
+ ![Test Image 1](./Group 33/pictures/Graph2_c4.8.png)
 *CPU utilization using the previously mentionned parameters*
 
 #### Analyzing the current configuration
@@ -84,7 +84,7 @@ To this stage, the lab's requirements were met, and the whole dataset was anlayz
  2. An instance with a smaller memory can be chosen seeing the low usage observed in our case (~35% at its peak). This can be further consolidated based on the results of our tests with the memory optimized instances within AWS: r5.xlarge, r5.2xlarge and r4.8xlarge, which had no effect on the running time of our application when compared to their counterparts from the compute optimized instances
  3. The show operation used in the first lab was replaced by an output to a file in S3 as the former increased the speed of our program  and provided a more suitable solution if we coonsider that a company would be running this application (they wouldn't have to access the log file to see the actual output)
 
- ![Test Image 1](pictures/Capture.PNG)
+ ![Test Image 1](./Group 33/pictures/Capture.PNG)
 
  #### Additional tuning:
 
@@ -106,7 +106,7 @@ To this stage, the lab's requirements were met, and the whole dataset was anlayz
 ]
  ```
  However, the tuning done to make sure all nodes are utilized did not affect the performance of our application.
- ![Test Image 1](pictures/Vcores.png)
+ ![Test Image 1](./Group 33/pictures/Vcores.png)
 
  ##### Tuning instance types:
   1. We tried running our applications on memory optimized instances: "r5.xlarge, r5.2xlarge and r4.8xlarge" as previously mentionned, however there was no improvement in the overall run time or cost for 20 instances
@@ -130,19 +130,19 @@ Details of the combinations we experimented with our find below. Note that the m
 
 A company interested in this kind of analysis is interested in two things: time and money. But contrary to what one might expect, time is *not* money in this case. See below the apparant lack of trade-off between speed and cost and the three solutions in the bottom left corner that perform well in both metric!
 
-![Price vs Time](images/PriceTime.png)
+![Price vs Time](./Group 33/images/PriceTime.png)
 
 Based on our previous observations, we think that having 10 instances of c4.8xlarge is an adequate configuration for our application as it provides a runtime lower than 30 min while ensuring the lowest cost compared to the other combinations we tried.
 
 #### Spot prices - low risk, high reward!
 Of course, these results were collected with single price points at the time of rendering. Therefore, it is important to consider the potential variation in spot pricing for those instances which produce the best time - price tradeoff. For example, the c4.8xlarge spot price history in the US East region is displayed below, for the last 3 months. The variance in price is quite low, especially in the Ohio region, so this is a reasonably robust instance to choose. The manifold reduction in pricing is extremely valuable and the price stability is reliable also! It is recommended to place a max spot price bid of about $0.31 per hour.
 
-![c4.8xlarge Ohio spot price history](images/c4.8xOhio.png)
+![c4.8xlarge Ohio spot price history](./Group 33/images/c4.8xOhio.png)
 
 #### Ohio versus N Virginia
 On a side note the GDelt dataset is stored on AWS s3 bucket in the US East region (both Ohio and N Virginia). N Virginia is a poor choice for running this application as it experiences *more fluctuation* in pricing and higher *average* pricing in general, compared to Ohio.
 
-![c4.8xlarge N Virginia spot price history](images/c4.8xNVirg.png)
+![c4.8xlarge N Virginia spot price history](./Group 33/images/c4.8xNVirg.png)
 
 
 ## Next time...?

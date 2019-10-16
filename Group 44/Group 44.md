@@ -47,7 +47,7 @@ Chrome. Our initial RDD and Dataset implementations was further improved to maxi
 the spark options was needed to obtain our best result. The cost involved for each option was analyzed along with a
 best price estimation for different AWS instances configuration.
 
-![Web_interfaces](figures/web_conn.png)
+![Web_interfaces](./Group 44/figures/web_conn.png)
 
 ***Figure 1*** - Web Interfaces used to monitor our application from AWS cluster: Ganglia (up), Spark History Server (left), Resource Manager (right)
 
@@ -57,7 +57,7 @@ after the `flatMap` operation.
 
 ## RDD Implementation
 Group by the day, this will bring all the data locally to an executor, making it possible to process afterwards.
-![RDD-DAG](figures/rdd.png)
+![RDD-DAG](./Group 44/figures/rdd.png)
 
 ***Figure 2*** - RDD DAG Visualization
 
@@ -71,7 +71,7 @@ Use a `mutable.HashMap` to calculate the counts and a `mutable.PriorityQueue` wh
 ## Dataset Implementation
 We perform filtering, grouping and counting. Afterwards we use the `Window` class to partition the results and count the top 10.
 
-![Dataset-DAG](figures/dataset.png)
+![Dataset-DAG](./Group 44/figures/dataset.png)
 
 ***Figure 3*** - Dataset DAG Visualization
 
@@ -96,7 +96,7 @@ run into memory problems, our application scales linearly with the resources. On
 number of resources (core and memory) has to be allocated in order for the cluster to run (eg [YARN](https://hadoop.apache.org/docs/current/hadoop-yarn/hadoop-yarn-site/YARN.html)). This makes powerful
 machines more efficient, then the equivalent of more but smaller ones.
 
-We have also determined, by looking at the shuffle size, that the Kryo serialization decreases the overhead (smaller shuffle size when Kryo Serializer is enabled). Moreover, 
+We have also determined, by looking at the shuffle size, that the Kryo serialization decreases the overhead (smaller shuffle size when Kryo Serializer is enabled). Moreover,
 on the small tests the offHeap and Kryo serialization settings seem to have negligible impact on speed.
 
 All tests performed on the small and medium clusters were conducted using the [RDD class](#rdd-class) implementation.
@@ -121,9 +121,9 @@ All tests performed on the small and medium clusters were conducted using the [R
 | 2          | 3 months      | ~214GB     | ~2.8GB<sup>2</sup>     | 417.66s  |
 | 3          | 1 year        | ~1.2TB     | ~16GB        | 1815.83s |
 
-***Table 2*** - Running results on 10 `m4.xlarge` (8vCore, 16GB) AWS instances  
-<sup>1</sup> 822.5MB when KryoSerializer enabled  
-<sup>2</sup> 2.3GB when KryoSerializer enabled    
+***Table 2*** - Running results on 10 `m4.xlarge` (8vCore, 16GB) AWS instances
+<sup>1</sup> 822.5MB when KryoSerializer enabled
+<sup>2</sup> 2.3GB when KryoSerializer enabled
 
 
 # Running with default configurations
@@ -149,7 +149,7 @@ You can increase/decrease the memory executors have using `driver-memory` and `e
 According to an [Amazon blog post](https://aws.amazon.com/blogs/big-data/best-practices-for-successfully-managing-memory-for-apache-spark-applications-on-amazon-emr/)
 it is recommended to set them both to the same value, but all the executors' memory must fit inside a node's memory so
 `num_executor * executor_memory < node_memory`. We should also consider that there are more processes running on the
-nodes, so leave some out for them.  
+nodes, so leave some out for them.
 
 ## Kryo Serializer
 [Spark uses by default the standard Java serializer](#https://spark.apache.org/docs/latest/tuning.html#data-serialization).
@@ -190,15 +190,15 @@ The results using a 20 `c4.8xlarge` instances AWS cluster are displayed bellow.
 
 Bellow a couple of print-screens are shown from the Web Interfaces used to monitor the running of our final experiments:
 
-![Spark-hist](figures/final_run_sparkh.png)
+![Spark-hist](./Group 44/figures/final_run_sparkh.png)
 
 ***Figure 4*** - Spark History Server for the best run (with ID 12) from _Table 2_
 
-![Resource-man](figures/final_run_time.png)
+![Resource-man](./Group 44/figures/final_run_time.png)
 
 ***Figure 5*** -Application output for the best run (with ID 12) from _Table 2_
 
-![Ganglia](figures/final_run_ganglia.png)
+![Ganglia](./Group 44/figures/final_run_ganglia.png)
 
 ***Figure 6*** - Ganglia for the final run tests
 
@@ -230,7 +230,7 @@ on-spot and on-demand instances.
 | 10         | 1.064$        | 3.141$          |
 | 11         | 1.017$        | 3.001$          |
 | 12         | **0.976$**    | **2.878$**      |
-| 13         | 1.075$        | 3.173$          |  
+| 13         | 1.075$        | 3.173$          |
 | 14         | 0.981$        | 2.894$          |
 
 ***Table 5*** - Cost overview for the final tests
@@ -242,7 +242,8 @@ During our time with the `c4.8xlarge` cluster we have determined 4 observations:
 * 5 cores should be the optimal but this not hold true for our `c4.8xlarge` cluster, maybe due to lack of memory
 * At least 8GB / 5 cores are required for an optimal memory consumption
 
-Because we want to use our money more efficiently, we have made the [best_price_calculation.js](best_price_calculation.js)
+Because we want to use our money more efficiently, we have made the
+[best_price_calculation.js](./Group 44/best_price_calculation.js)
 script.
 This script has preloaded the Amazon on-demand prices and after taking into account the previously mention criteria
 (minimum core requirements, minimum memory requirements) it calculates the cost per N-CPU executors (amount of optimal

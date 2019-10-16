@@ -25,7 +25,9 @@ Still analyzing February 2015, 2 `c4.xlarge` computation nodes reduced the compu
 
 Having (apparently) reached our allowed limits, we figured a support ticket could help us out, as also suggested on multiple occasions. Here however, we received a final unwelcome message:
 
-![An error occured when we tried to process your request. You don't have the necessary IAM permissions to view that support case. Please view the Support documentation to address this issue.](support_error.jpg)
+![An error occured when we tried to process your request. You don't have the
+necessary IAM permissions to view that support case. Please view the Support
+documentation to address this issue.](./Group 20/support_error.jpg)
 
 
 # An estimation attempt

@@ -1,5 +1,5 @@
 # SC Lab 2: Analyzing the GDELT dataset on an AWS cluster
-Daniele Foffano \& Maaike Visser  
+Daniele Foffano \& Maaike Visser
 Group 4
 
 
@@ -31,7 +31,7 @@ val ds_nodup_dis = ds_split_dis.withColumn("allNames", explode($"allNames")).dis
 
 ### Shuffle and data spill consequences
 
-In order to get a feel for running applications on a cluster, we first ran our application on 4 m4.large nodes and around 10000 segments. When this worked, we decided to switch to the faster c4.8xlarge nodes and scale up by doubling both the number of nodes and the number of segments for each experiment. The assumption here was that doubling the data size would not require *much* more than double the processing power, and thus that additional overhead would still "fit". However, when we tried to process the entire GDELT dataset on a 20-node cluster, nodes started failing due to a *TaskMemoryManager* error caused by the data **spilling** (i.e.: being stored on disk due to memory fulfilment). 
+In order to get a feel for running applications on a cluster, we first ran our application on 4 m4.large nodes and around 10000 segments. When this worked, we decided to switch to the faster c4.8xlarge nodes and scale up by doubling both the number of nodes and the number of segments for each experiment. The assumption here was that doubling the data size would not require *much* more than double the processing power, and thus that additional overhead would still "fit". However, when we tried to process the entire GDELT dataset on a 20-node cluster, nodes started failing due to a *TaskMemoryManager* error caused by the data **spilling** (i.e.: being stored on disk due to memory fulfilment).
 
 ```
 19/10/08 14:22:19 ERROR TaskMemoryManager: error while calling spill() on org.apache.spark.util.collection.unsafe.sort.UnsafeExternalSorter@7102b699
@@ -54,7 +54,7 @@ At this point, we had identified two key elements that needed to change:
 1. The inefficient use of `.agg()`
 2. The non-deterministic `.collect_list()`
 
-We tackled both of these problems at the same time by reworking our application to use Spark's [Window](https://spark.apache.org/docs/2.2.2/api/scala/index.html#org.apache.spark.sql.expressions.Window$) functionality in combination with [`rank()`](https://jaceklaskowski.gitbooks.io/mastering-spark-sql/spark-sql-functions-windows.html#rank) and [`filter()`](https://www.scala-lang.org/api/current/scala/collection/immutable/List.html#filter(p:A=%3EBoolean):List[A])). 
+We tackled both of these problems at the same time by reworking our application to use Spark's [Window](https://spark.apache.org/docs/2.2.2/api/scala/index.html#org.apache.spark.sql.expressions.Window$) functionality in combination with [`rank()`](https://jaceklaskowski.gitbooks.io/mastering-spark-sql/spark-sql-functions-windows.html#rank) and [`filter()`](https://www.scala-lang.org/api/current/scala/collection/immutable/List.html#filter(p:A=%3EBoolean):List[A])).
 
 
 Our new approach was as follows:
@@ -90,11 +90,11 @@ What is happening here? The secret is in this line: `Container [pid=14388,contai
 This time when we ran our application, it worked: we processed the entire GDELT dataset in around 7 minutes on 20 c4.8xlarge nodes!
 
 ## Performance tuning
-Now that we had a working application, we turned our eye to the performance metrics we defined in the first lab: runtime, and cost. 
+Now that we had a working application, we turned our eye to the performance metrics we defined in the first lab: runtime, and cost.
 
 With respect to these metrics, we asked ourselves two questions:
 
-1. Can we decrease the number of nodes we need while keeping the runtime under the specified 30 minutes?  
+1. Can we decrease the number of nodes we need while keeping the runtime under the specified 30 minutes?
 2. Is it cheaper to run for a longer time on fewer nodes? Or to run for a shorter time on more nodes?
 
 Before tackling these questions, we tried making our application a bit more efficient by using the [Kryo](https://github.com/EsotericSoftware/kryo) serializer instead of the standard Java serializer. However, this did not result in a noticable performance increase. This may be because we are mainly operating on `String`s, and not on more complex objects.
@@ -107,14 +107,14 @@ While we found that we could run on fewer nodes and stay under the time limit, t
 
 To get a feel for what the data is telling us, we plot the runtime in minutes versus the number of segments. Since we ran on clusters of four different sizes, we create graphs for each cluster size.
 
-![](img/scaling_graphs.png)
+![](./Group 04/img/gscaling_graphs.png)
 
 ***Figure 1**: Runtime plot for different number of cores.*
 
 
-Looking at the graphs, we observe an increase in execution time as we increase the number of segments, as we might expect. From our limited data, the relationship seems roughly linear. 
+Looking at the graphs, we observe an increase in execution time as we increase the number of segments, as we might expect. From our limited data, the relationship seems roughly linear.
 
-![](img/cores.png)
+![](./Group 04/img/gcores.png)
 
 ***Figure 2**: Runtime plot for different number of cores with regression lines.*
 
@@ -122,7 +122,7 @@ Additionally, we see that the slope of the regression line decreases as we incre
 
 The summary of the linear regression below confirms that both the number of segments and the number of cores significantly influence the runtime. It states that 73.8% of the variation we see in the data is explained by varying our independent variables instead of by errors. Additionally, we can see that both the number of segments and the number of cores is significant with 95% confidence, since the p-values are smaller than 0.05.
 
-![](img/linear_regression.jpeg)
+![](./Group 04/img/glinear_regression.jpeg)
 
 ***Figure 3**: Linear regression on runtime versus number of segments and cores.*
 
@@ -152,7 +152,7 @@ In the end, based on this lab, we reached a number of general conclusions.
 ## Experimental results
 ***Table 1:** The runtime in minutes for different numbers of cores and segments, as well as the resulting cost.*
 
-| number of segments | number of cores | runtime (minutes) | cost ($) | 
+| number of segments | number of cores | runtime (minutes) | cost ($) |
 | ------------------ | --------------- | ------------------| -------- |
 | 2080               | 4               | 1.3               | 0.026    |
 | 9746               | 4               | 2.8               | 0.056    |
@@ -178,4 +178,3 @@ In the end, based on this lab, we reached a number of general conclusions.
 | 65197              | 20              | 3.6               | 0.36     |
 | 99246              | 20              | 5.5               | 0.55     |
 | 143435             | 20              | 7                 | 0.7      |
-

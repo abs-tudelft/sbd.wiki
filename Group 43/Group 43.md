@@ -139,4 +139,4 @@ In the picture it can be seen that only 50 percent of the cores are
 utilized. I have tried many configurations and flags, but could not get
 this number up (and I was worried I was running out of credits).
 
-![Under utilized resources](juUfn4u.png){width="10cm" height="10cm"}
+![Under utilized resources](./Group 43/juUfn4u.png){width="10cm" height="10cm"}

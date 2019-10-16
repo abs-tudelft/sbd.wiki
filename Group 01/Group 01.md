@@ -44,13 +44,13 @@ But when calling `explain` in an attempt to find a way to improve it, we
 realized that a custom function to retrieve only the top 10 results of
 each date could be a bottleneck. We substituted this custom function for
 the SQL built-in `rank` function. See the code snippet below:
- 
+
  ```
  spark.sql("CREATE TEMPORARY VIEW View5 AS
- 	SELECT * FROM ( 
- 		SELECT date, newtopic, totalCount, 
+ 	SELECT * FROM (
+ 		SELECT date, newtopic, totalCount,
  		rank() OVER (PARTITION BY date ORDER BY totalCount desc) AS rank
- 		FROM View4) 
+ 		FROM View4)
 	WHERE rank <= 10)
  ```
 
@@ -102,7 +102,7 @@ master and 20 worker nodes of `c4.8xlarge` on 5760 segments the
 execution time is 102 and 90 seconds with the Kryo and Java serializer
 respectively.
 
-### Partitioning 
+### Partitioning
 We have also investigated how we could optimize the number of
 partitions. Using the spark history server, we have seen that the last
 stage is divided into 200 partitions. Since we are using 20 machines
@@ -117,7 +117,7 @@ but the overall idleness of the machines might be lower.
 The level of parallelism to use in a spark cluster is advised[^1] to be
 2 or 3 times the number of vCores. Using this heuristic we get the
 number of partitions to be `216 vCores * 3 = 648` partitions for the other
-tasks. 
+tasks.
 
 ## Comparison
 To compare different setups, we have summarized them below. To calculate the price of the computation,
@@ -132,10 +132,10 @@ we used the fixed price of the Amazon EC2 instances. The idle cost is the cost w
 
 To compare the different cluster setups we also analyzed the average
 idleness and the average load ratio (number of procs divided by number
-of vCPU's) of the clusters. 
+of vCPU's) of the clusters.
 
 ![Comparison of the idleness of the different
-clusters](img/cpu_compare.png){width="110mm"}
+clusters](./Group 01/img/cpu_compare.png){width="110mm"}
 
 The figure shows that most clusters (besides `6c4.8xlarge`) have a similar level of idleness.
 
@@ -146,7 +146,7 @@ cluster would for a longer time on a high utilization. In the figure above is vi
 part of the computation had a lower utilization then the other clusters.
 
 ![Comparison of the idleness of the different
-clusters](img/cpu_compare.png){width="110mm"}
+clusters](./Group 01/img/cpu_compare.png){width="110mm"}
 
 In the figure above we can see that `6c4.8xlarge` has a
 lot more processes than vCPU's in the second part of the computation.

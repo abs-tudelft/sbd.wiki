@@ -14,8 +14,8 @@ Furthermore, we decreased the amount of data processed by dropping rows with bad
 
 We looked into applying Kryo serialization to speed up the serialization procedures. But soon found out that Kryo does not manage to optimize dataset based code much since they do not rely much on JVM serialization.
 
-### Mandatory cluster setup 
-The experimental runs were done on one master C4.x8large and 20 slaves of the same type, as is described in the lab manual. We first tried to get spot-priced machines by bidding a little over the minimum price but soon realized that was not going to work since the machines were very often redistributed to other users in the middle of our run. Therefore we now always bid on spot instances with the on-demand price as a maximum, which has worked well enough for us. 
+### Mandatory cluster setup
+The experimental runs were done on one master C4.x8large and 20 slaves of the same type, as is described in the lab manual. We first tried to get spot-priced machines by bidding a little over the minimum price but soon realized that was not going to work since the machines were very often redistributed to other users in the middle of our run. Therefore we now always bid on spot instances with the on-demand price as a maximum, which has worked well enough for us.
 
 
 #### Configuration
@@ -38,23 +38,23 @@ The run of the whole dataset consisted of 143435 segments when reading the data 
 Our final run on one master C4.x8large and 20 slaves of the same type is a run time of 5.1 minutes (including ~18 seconds for reading in the files). 3 runs where done with times [5.1, 5.0, 5.1]. Ganglia graphs show that the CPU and memory usage are not too high but the network is the biggest bottleneck, which is understandable when using DF/DS and 2 shuffle operations, and the low number of executor cores.
 
 On the two following pictures we can see the detailed breakdown of the execution time for one run.
-![][image_ref_cmi9z68g]
+![][./Group 31/img1.png]
 
-![][image_ref_83sx97i8]
+![][./Group 31/img2.png]
 
 We looked into increasing the spark.executor.cores, thereby lowering the number of executors per instance and the total number of instances. This should lead to fewer I/O operations. When studying the resulting Ganglia graph, the network is indeed somewhat lower. However, the final result had a very similar run time.
 
-![][image_ref_1bb135ih]
+![][./Group 31/img3.png]
 ### Optimization in regards of metric from lab 1
 In lab 1 we set the metric as a blend of time, cost and quality. We therefore looked into whether we could sacrifice some time, that is make the execution time higher, by decreasing the number of slave nodes in our run. As the times should scale almost linearly, the total cost should be similar. However, we experienced quite a bit of losing our machines in our cluster during running because of being outbid by others. With fewer machines in our cluster, the likelihood of losing machines should be lower. Furthermore, with fewer required machines it should be more likely to get them at a better price. Currently all machines are bid on the spot with a maximum price as the on-demand price (~1.591\$). For 5 and 10 machines the spark.executor.instances are adjusted to the number of machines.
 
 The results are as follows:
 
-| Number of slave nodes | Execution time|Approximate cost| 
-| -------------         | ------------- |-------------  | 
-| 5 x c4.x8large                  | 18.5 min      |2.451 \$       | 
-| 10 x c4.x8large              | 9.6 min       |2.572 \$       | 
-| 20 x c4.x8large                | 5.1 min       |2.705 \$       | 
+| Number of slave nodes | Execution time|Approximate cost|
+| -------------         | ------------- |-------------  |
+| 5 x c4.x8large                  | 18.5 min      |2.451 \$       |
+| 10 x c4.x8large              | 9.6 min       |2.572 \$       |
+| 20 x c4.x8large                | 5.1 min       |2.705 \$       |
 
 We see that while decreasing the number of machines by half, the time is not doubled as there is less communication between nodes.  Since we wanted to optimize a combination of time and cost it might be preferable to choose fewer machines than 20 and get a slightly smaller cost.
 
@@ -62,7 +62,7 @@ We would recommend the choice of 10 machines since the run time is still relativ
 
 
 ### Further thoughts
-As the bottleneck is only in the I/O operations, choosing instances with higher network performance could be better. However on AWS there are no instances with higher network capabilities but not significantly more expensive, so that did not help us. If one could find machines that are similar in cost but with higher network capabilities, it would be worth trying them. 
+As the bottleneck is only in the I/O operations, choosing instances with higher network performance could be better. However on AWS there are no instances with higher network capabilities but not significantly more expensive, so that did not help us. If one could find machines that are similar in cost but with higher network capabilities, it would be worth trying them.
 
 
 

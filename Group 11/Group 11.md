@@ -1,5 +1,5 @@
 # ET4310 - Lab2 - Group11
-We present our experimental results and conclusions on using Apache Spark Dataframes (via an AWS EMR cluster) on the GDELT dataset  
+We present our experimental results and conclusions on using Apache Spark Dataframes (via an AWS EMR cluster) on the GDELT dataset
 
 ## 1. Experimental Results
 
@@ -32,7 +32,7 @@ In the first-stage of our experiment, we report runtimes from the Spark-History 
 | 2 | 20 x Core (c4.4xlarge) | 8.3min | 14min |
 | 3 | 20 x Core (c4.8xlarge) | 7.1min | 13min |
 
- - This dataset has 143345 files with a size of 4.1TB. 
+ - This dataset has 143345 files with a size of 4.1TB.
  - The results presented here are with the _maximizeResourceAllocation_ parameter set to true for the clusters.
  - The N/A refers to a failed application run.
 
@@ -69,32 +69,32 @@ We make the following conclusions with the above tabulated results
 #### 1.2.3 Notes
  - **Default cluster parameters** - As can be seen from [table 1.2.1](#1.2.1-Small-and-Medium-Sized-Instances), the runtime for _20 x c4.4xlarge_ (7.4min) with tuned cluster parameters can be better than that of a _20 x c4.8xlarge_ cluster (13mins) with _maximizeResourceAllocation_ set to _true_
  - **_num-executors_** - Setting the executor (or processes) count to a very high or very low value automatically deteriorates runtimes performance for the full GDELT dataset.
- - **_executor-memory_** - For a fixed _num-executors_ and _executor-cores_ setting, we achieve better runtimes with 4GB when compared to 8GB. We weakly hypothesize that this may be due to garbage collection issues. 
+ - **_executor-memory_** - For a fixed _num-executors_ and _executor-cores_ setting, we achieve better runtimes with 4GB when compared to 8GB. We weakly hypothesize that this may be due to garbage collection issues.
  - **Conclusion** - on varying the parameters as seen in table 1.2.2(#1.2.2-Large-Instances), the runtimes vary between 8.8min to 12min which is a relatively small difference. There is no outstanding trend to be noticed with respect to the parameters apart from the points documented above.
 
 ------
 ### 1.3 Lab1 Metric
 We now fix the cluster parameters that gave us the best runtime (_num-executors_=80,_executor-cores_=4,_executor-memory_=4GB) and attempt to find the most optimal hardware configuration for the cluster. Here we define optimality in context of the proposed Lab1 metric where we set τ=30min and C=$12, being inspired from the assignment requirements:-
 <p align="center">
-  <img src="ET4310_Cost.png">
+  <img src="./Group 11/ET4310_Cost.png">
 </p>
 <!-- ...![Lab1 Metric](ET4310_Cost.png) -->
 
-| Type | Worker Nodes | Network Time | Total Time | Normalized Cost [USD] | Lab1 Metric | 
+| Type | Worker Nodes | Network Time | Total Time | Normalized Cost [USD] | Lab1 Metric |
 | :-: | :-: | :-: | :-: | :-: | :-: |
 | c4.4xlarge | 10 | 16min | 23min | 0.63 | 0.62 |
 | c4.4xlarge | 20 | 7.8min | 13min | 0.68 | 0.36 |
 | | | | | |
 | c4.8xlarge | 5 | 16min | 22min | 0.66 | 0.6 |
 | c4.8xlarge | 10 | 8.5min | 14min | 0.77 | 0.39 |
-| c4.8xlarge | 20 | 4min | 8.8min | 0.92 | 0.25 |  
+| c4.8xlarge | 20 | 4min | 8.8min | 0.92 | 0.25 |
 | | | | | |
 | c5n.9xlarge | 5 | 9min | 15min | 0.53 | 0.41 |
 | c5n.9xlarge | 10 | 4.9min | 10min | 0.64 | 0.28 |
 
  - **Network Runtime** - time required to download the data onto the cluster scales linearly with the number of worker nodes. This can be viewed by instance type (_different instance types have different maximum bandwidths_) in the table above.  (e.g - _5 x c4.8xlarge_ has 16mins of network time and _20 x c4.8xlarge_ has 4 mins of network time). More details for network downloads speeds of various instance types can be found in [Appendix A.2](#A.2-AWS-EC2-Spot-Prices)
  - **Total Runtime** -  the total runtime (excluding network time) does not increase proportionally when running with smaller or less number of worker nodes (for e.g.  - _5 x c4.8xlarge_ has processing time of 6 mins and _20 x c4.8xlarge_ has processing time of 4.8 mins).
- - **CPU** - We notice that for _c4.4xlarge_ and _c4.8xlarge_, the CPU usage always hovers around 50% except towards the end where it peaks at 80%. We hypothesized that it may be since the CPU is waiting on the network to give it more data. To validate this we run an experiment with _c5n.9xlarge_ which has considerably faster network speeds and we notice that the CPU usage always stays around 80%. A visual representation of this can be found in [Appendix A.1](#A.1-Idle-CPU-Analysis) for a worker node of instance type _c4.8xlarge_ 
+ - **CPU** - We notice that for _c4.4xlarge_ and _c4.8xlarge_, the CPU usage always hovers around 50% except towards the end where it peaks at 80%. We hypothesized that it may be since the CPU is waiting on the network to give it more data. To validate this we run an experiment with _c5n.9xlarge_ which has considerably faster network speeds and we notice that the CPU usage always stays around 80%. A visual representation of this can be found in [Appendix A.1](#A.1-Idle-CPU-Analysis) for a worker node of instance type _c4.8xlarge_
  - **Memory** - irrespective of the number of servers or type of servers we see the memory usage stay around 10GB with a peak at the end towards 30GB. This is probably because we did not change the number of executors or cores in this phase.
 
 ------
@@ -112,9 +112,9 @@ We conclude on the following points
 ## Appendix
 
 ### A.1 Idle CPU Analysis
-The figure below contains three graphs -- _network\_report_, _cpu\_report_ and _memory\_report_ arranged in a vertical order for a worker node of instance type _c4.8xlarge_. One can notice that the moment the network is done downloading all the data, there is a spike in the CPU and memory usage of the worker node. This indicates that network I/O is slower than the data processing speeds and is a potential bottleneck in improving the performance of the application. 
+The figure below contains three graphs -- _network\_report_, _cpu\_report_ and _memory\_report_ arranged in a vertical order for a worker node of instance type _c4.8xlarge_. One can notice that the moment the network is done downloading all the data, there is a spike in the CPU and memory usage of the worker node. This indicates that network I/O is slower than the data processing speeds and is a potential bottleneck in improving the performance of the application.
 <p align="center">
-  <img src="c48large-5-network-cpu-mem.png">
+  <img src="./Group 11/c48large-5-network-cpu-mem.png">
 </p>
 
 
@@ -127,5 +127,3 @@ The table below highlights the spot prices of the EC2 instances along with other
 | c4.4xlarge | 16 | 30 | +- 600MB/s | 0.15 |
 | c4.8xlarge | 36 | 60 | +- 1GB/s | 0.30 |
 | c5n.9xlarge | 36 | 96 | +- 2GB/s | 0.35 |
-
-

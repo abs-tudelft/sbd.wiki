@@ -2,7 +2,7 @@
 
 ## Introduction
 
-In this lab,  the Spark application that was written for the first lab is run on an AWS cluster. The algorithm is run on all of the Gdelt project segments. During the implementation, different kind of errors and optimization problems were being encountered and dealt with. 
+In this lab,  the Spark application that was written for the first lab is run on an AWS cluster. The algorithm is run on all of the Gdelt project segments. During the implementation, different kind of errors and optimization problems were being encountered and dealt with.
 
 ## Spark application
 
@@ -18,7 +18,7 @@ In lab 1 we set as goal for the second lab to minimize the total cost, because r
 
 Spark version 2.4.4 uses Hadoops client libraries for HDFS and YARN. The configurations of YARN start with the number of executors (`--num-executors`) which is the number of JVMs which will execute the job. We can also specify the number of cores per executor (`--executor-cores`). Note that these two options can be seen as the same thing, because the total number of cores is fixed. For example, with 20 `c4.8xlarge` nodes, there is a total of 720 cores. If we specify a total of 720 executors, the number of cores per executor must be 1. In all of the configurations we used, we ensured that these two configuration options matched in this way, to avoid potentially wasting any cores.
 
-Another configuration option is the memory requested per executor (`--executor-memory`) [[1]]. When allocating these memories to executors we have to be careful: the JVM performs garbage collection. Yet, we know that in some cases garbage collection is not working as optimized as expected (expectations may be set to an explicit memory management unit). For larger memory sizes, there exists excessive garbage collection delays as the number of objects fetched increases which will finally result in higher deallocation delays [[2]]. 
+Another configuration option is the memory requested per executor (`--executor-memory`) [[1]]. When allocating these memories to executors we have to be careful: the JVM performs garbage collection. Yet, we know that in some cases garbage collection is not working as optimized as expected (expectations may be set to an explicit memory management unit). For larger memory sizes, there exists excessive garbage collection delays as the number of objects fetched increases which will finally result in higher deallocation delays [[2]].
 
 When looking at the optimal number of executors, a tradeoff has to be made: on the one end of the possible configurations, we could assign 1 core to each executor, for a total of 720 executors. However, this increases the communication overhead and removes the advantages of running multiple tasks in a single JVM [[1]]. On the other end we could choose for 1 executor per node (36 cores per executor). However, too much task parallelism will result in decreased HDFS I/O throughput [[3]].
 
@@ -26,8 +26,8 @@ When looking at the optimal number of executors, a tradeoff has to be made: on t
 
 ------
 
-![image](graph3.png)
-![image](graph4.png)
+![image](./Group 27/graph3.png)
+![image](./Group 27/graph4.png)
 
 Figure 1:  CPU load graphs-Cluster CPU 15 `c4.8xlarge` nodes.
 
@@ -45,7 +45,7 @@ This configuration takes 6.2 minutes. With the current EC2 spot price of around 
 
 ------
 
-![image](ganglia_80executors_1.png)
+![image](./Group 27/ganglia_80executors_1.png)
 
 Figure 2: CPU graph for a cluster with 20 `c4.8xlarge` nodes.
 
@@ -54,8 +54,8 @@ Figure 2: CPU graph for a cluster with 20 `c4.8xlarge` nodes.
 Some cheaper options were found by reducing the number of (`c4.8xlarge`) nodes:
 
 - With 15 nodes, the program runs for 7.9 minutes. With the previously mentioned Spot price of \$0.3 per node per hour, the total cost is \$0.59.
-- With 10 nodes, the program takes 11 minutes. This corresponds to a cost of \$0.55. 
-- With 5 nodes, the run time is 22 minutes. The total cost is also \$0.55 in this case. 
+- With 10 nodes, the program takes 11 minutes. This corresponds to a cost of \$0.55.
+- With 5 nodes, the run time is 22 minutes. The total cost is also \$0.55 in this case.
 
 
 
@@ -84,6 +84,3 @@ Because this configuration still has around 15 minutes to spare, a cluster with 
 [1]:https://spoddutur.github.io/spark-notes/distribution_of_executors_cores_and_memory_for_spark_application.html
 [2]:https://people.cs.umass.edu/~emery/pubs/gcvsmalloc.pdf
 [3]:https://blog.cloudera.com/how-to-tune-your-apache-spark-jobs-part-2/
-
-
-

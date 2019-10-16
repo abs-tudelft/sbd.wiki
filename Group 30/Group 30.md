@@ -63,7 +63,7 @@ This time the spark application is run on both 1.000 and 10.000 segments using 4
  
 Processing time in minutes for both 1.000 and 10.000 segments on these machines can be seen in the figure below.
  
-![Figure 2: graph](./images/graph.png)
+![Figure 2: graph](./Group 26/images/graph.png)
 
 This figure demonstrates the scaling of 1.000 and 10.000 segments over multiple virtual cores. We are however interested in processing the entire GDELT dataset consisting of 157378 segments.
  
@@ -75,7 +75,7 @@ Additionally, when increasing the number of nodes in the cluster, more communica
 
 When looking at the figure below, it can be concluded that the load is spread quite evenly along all nodes (`ip-172-31-9-01` is the master node), meaning that the algorithm is parallelized correctly. 
  
-![Figure 2: graph](./images/aggregatedLoad.png)
+![Figure 2: graph](./Group 26/images/aggregatedLoad.png)
 
 Because the load is spread evenly it makes sense to not only scale our cluster vertically, but also horizontally by adding more nodes. This is done while processing the entire dataset.
  
@@ -95,9 +95,9 @@ With enough memory overhead available to the master node, the entire dataset is 
 
 Figures of the aggregated load of the cluster and the cluster network can be seen below.
 
-![Figure 2: graph](./images/aggregatedLoad_c4.8xlarge.png)
+![Figure 2: graph](./Group 26/images/aggregatedLoad_c4.8xlarge.png)
  
-![Figure 2: graph](./images/clusterNetwork_c4.8xlarge.png)
+![Figure 2: graph](./Group 26/images/clusterNetwork_c4.8xlarge.png)
 
 When looking at the aggregated load, we can see the nice and sought after rainbow pattern we are looking for (meanin the load is more or less evenly distributed across the nodes).
  
@@ -129,23 +129,23 @@ The buffer size is set to 10 MB, which has to accommodate the biggest class shuf
  
 Again the entire dataset was processed. The performance in this case in terms of runtime was worse and the cluster finished within 15 minutes. However, it became clear that the network peak was 500 MB/s lower, which is of course a nice incidental. See the figure below.
  
-![Figure 4: graph](./images/clusterNetwork_c4.8xlarge_Kryo-10mBuffer.png)
+![Figure 4: graph](./Group 26/images/clusterNetwork_c4.8xlarge_Kryo-10mBuffer.png)
  
 Next we increased the Kryo buffer to 100 MB. This decreased the runtime to 12 minutes, which is equal to the runtime without Kryo. However, on avarage ther is 700 MB/s less data shuffled around the network. See the figure below. 
  
-![Figure 5: graph](./images/clusterNetwork_c4.8xlarge_Kryo.png)
+![Figure 5: graph](./Group 26/images/clusterNetwork_c4.8xlarge_Kryo.png)
  
  Finally, the Kryo buffer is even further increased to 500 MB to see if a greater improvement can be gained. This resulted in a processing time of 13 minutes, meaning that the optimal value for the Kryo buffer is somewhere around 100 MB.
 
  As a sidenote, it was found that increasing the Kryo buffer size results in a reduced amount of data shuffled around the network. See the figure below in which the cluster network can be seen for 2 consecutive spark jobs with a Kryo buffer size of 10 MB and 500 MB respectively.
 
- ![Figure 5: graph](./images/clusterNetwork_c4.8xlarge_Kryo-10mvs500m.png)
+ ![Figure 5: graph](./Group 26/images/clusterNetwork_c4.8xlarge_Kryo-10mvs500m.png)
 
  It is also noted that increasing the Kryo buffer size results in a higher memory usage and a higher load on the nodes. This can be seen in the figures below, in which the same 2 consecutive spark jobs were run with a Kryo buffer size of 10 MB and 500 MB respectively.
 
-![Figure 5: graph](./images/clusterMemory-Kryo-10mvs500m.png)
+![Figure 5: graph](./Group 26/images/clusterMemory-Kryo-10mvs500m.png)
 
- ![Figure 5: graph](./images/aggregatedLoad_c4.8xlarge-Kryo-10mvs500m.png)
+ ![Figure 5: graph](./Group 26/images/aggregatedLoad_c4.8xlarge-Kryo-10mvs500m.png)
 
 ## Conclusion
  
