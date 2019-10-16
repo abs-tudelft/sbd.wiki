@@ -158,7 +158,7 @@ The Spark History Server depicts the initial `groupBy` shuffle phase as the most
 
 Since this shuffle stage was making up a huge part of our execution time, we decided to tackle the issue by selecting a cluster with faster network speeds with the aim of getting just a slightly higher price, hopefully compensated by a big reduction in runtime.
 
-![Network Bottleneck](./Group 12/img/network_bottleneck.png)
+![Network Bottleneck](./Group%2012/img/network_bottleneck.png)
 
 Initially, we tried with a cluster comprised of `5x c5n.9xLarge  `  nodes. These nodes offer a network performance speed of 50 Gbps, 5 times as fast as the previously used `c4.8xLarge`  nodes, while having the same vCPU count. As it turns out, even though the network speed was faster, the small amount of nodes in the cluster meant that performance experienced a new bottleneck: CPU power. Checking Ganglia we could see that all of our core servers were experiencing a load higher than 100%, therefore limiting the benefits of the higher transfer speeds.
 
@@ -222,9 +222,9 @@ The results of the benchmark cluster (`20 x c4.8xLarge`) are shown below. Both t
 | **Runtime** | 30 min | 5.4 min      |
 | **Price**   | $12    | $1.0206      |
 
-![Pricing details](./Group 12/img/pricing.png)
+![Pricing details](./Group%2012/img/pricing.png)
 
-![Time per step](./Group 12/img/history_server.png)
+![Time per step](./Group%2012/img/history_server.png)
 
 Source code of final implementation
 

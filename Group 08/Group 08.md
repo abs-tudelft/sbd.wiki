@@ -96,7 +96,7 @@ As we have been able to solve our startup delay problem for both our implementat
  The first thing we noticed when exploring the results is that two identical setups with the DF implementation resulted in very different runtimes. In the image below, showing the cluster CPU utilization for all four runs, we observe an idle period for the first run followed by a second (smaller) spike. We are not sure what is the cause of this, we only know no spot instances were de-allocated during the whole time the cluster was running. Potential causes could be network problems that hindered communication between executors and driver, or imbalance in the computation with some partitions being behind when others wait to be able to start a wide dependency transformation. In the case of imbalances we would still expect some CPU activity though, whereas here we see the whole cluster being idle for a short moment.
 
 
-![cpu](./Group 08/images/final_cpu.png)
+![cpu](./Group%2008/images/final_cpu.png)
 
 
 Furthermore we observe that our DataFrame implementation is faster while using slightly less CPU for a shorter period and significantly less memory. During none of the runs we observe full utilization of CPU and memory. The RDD implementation has a lower maximum network usage per second and therefore does have longer network usage compared to the DF runs. This means that the DF implementation is more efficient in loading the data.
@@ -105,8 +105,8 @@ With 19 c4.8xLarge instances the total bandwidth limit is 23.75 Gigabyte/second 
 
 Finally the DataFrame implementation using Java serialization actually performed best, but only marginally. Since we also observed heavy fluctuation between the first 2 runs we can not draw a conclusion as to whether enabling Kryo is generally worse for our workload or if it was just this specific run.
 
-![memory](./Group 08/images/final_memory.png)
-![network](./Group 08/images/final_network.png)
+![memory](./Group%2008/images/final_memory.png)
+![network](./Group%2008/images/final_network.png)
 
 
 ### Conclusion

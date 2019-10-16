@@ -37,11 +37,11 @@ version of each algorithm (via Kryo), totaling in 8 implementations.
 
 ### Initial Tests
 
-Plotting the runtime of every non-serialized algorithm, we get the following runtimes. We can observe that for at least a small set of instances, Windower is the fastest algorithm.![index](./Group 35/lab2/index.png)
+Plotting the runtime of every non-serialized algorithm, we get the following runtimes. We can observe that for at least a small set of instances, Windower is the fastest algorithm.![index](./Group%2035/lab2/index.png)
 
 The estimated runtimes for 1000 files as compared to 10,000 files are below:
 
-![1000_vs_10000_reg_v1](./Group 35/lab2/1000_vs_10000_reg_v1.png)
+![1000_vs_10000_reg_v1](./Group%2035/lab2/1000_vs_10000_reg_v1.png)
 
 
 Here we can see that even for 1000 files, the runtime is far too high - the maximum number of seconds is 1800 (30 minutes) and we're blowing past that with less than 1% of the total files needed to run. Therefore, something is going wrong. We also see that the predicted runtimes for 10000 files for each algorithm are too high, so we needed to evaluate where bottlenecks and inefficiencies were occurring. Our initial thought was to see if serialization of our data structures would lead to an increase in efficiency, so we implemented a serialized version of our selected algorithms via the Java framework Kryo.
@@ -190,7 +190,7 @@ Due to time constraints, we were unable to evaluate performance across various n
 
 After preliminary testing, we realized that globbing files was more than enough to bring our runtime into the acceptable range. We then ran both sets of algorithms, with and without Kryo, and compared runtimes:
 
-![runtime_comparison.png](./Group 35/lab2/runtime_comparison_2.png)
+![runtime_comparison.png](./Group%2035/lab2/runtime_comparison_2.png)
 
 
 The QuickSelector algorithm timed out on file chunks greater than 20,000, hence their absence from the iteration over the full GDELT dataset. 

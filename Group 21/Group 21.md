@@ -52,7 +52,7 @@ This has implications on the containers used by YARN to run the application, in 
 * The number of executor cores is equal to the number of *cpu-vCores* (which is 36 for `C4.8xlarge`)
 
 The graph below shows the scaling behaviour of different input data sizes with a cluster of 2 `C4.8xlarge` worker nodes and one master.
-![graph1](./Group 21/md_images/scaling_dataset.png)
+![graph1](./Group%2021/md_images/scaling_dataset.png)
 The graph shows the total execution time in seconds, but also *how much time each sub part takes on the cluster*. This was interesting to see as the start up time for YARN Resource Manager was approximately the same for each data set size. The biggest factor influencing the increasing behaviour in execution time was the **third stage (stage 2)** [denoted by the colour orange in the graph] in each particular job.  This is because this stage involved the maximum number of sequential tasks to be run out of all the stages. This stage involved the actual computation of most of transformations (`map, filter, reduce`) triggered by the `collect` action. As expected, we see the total execution time increasing as the data size increased.
 
 ## Scaling the number of cores

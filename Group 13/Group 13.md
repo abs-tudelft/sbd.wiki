@@ -98,10 +98,10 @@ We decided to scale up with the c4.8xLarge and c5.18xLarge machines since we wer
 | C4.8xlarge       | 4               | False                        | False                       | 2 Years of data  | 7.2 Minutes    |
 
   The table above summarizes our experiments with Spark auto-config. We conclude that it provides little to no improvement in processing time or CPU utilization. With C4.8xlarge instances, we inface see a reduction in performance. We also see this clearly illustrated in the Ganglia dashboard below:
-  ![C4_8xlarge_auto.png](./Group 13/C4_8xlarge_auto.png)
+  ![C4_8xlarge_auto.png](./Group%2013/C4_8xlarge_auto.png)
   **Fig. 1:** *Ganglia dashboard while processing 2 years of data with and without spark auto config options*
 
-  ![M5_xlarge_auto.png](./Group 13/M5_xlarge_auto.png)
+  ![M5_xlarge_auto.png](./Group%2013/M5_xlarge_auto.png)
   **Fig. 2:** *Ganglia dashboard while processing 2 months of data with and without spark auto config options*
 
 - **Manual Configuration**
@@ -117,7 +117,7 @@ We decided to scale up with the c4.8xLarge and c5.18xLarge machines since we wer
 | 44                  | 5GB             | 3                            | 8GB           | 7.5 minutes    |
 | 20                  | 11600MB         | 6                            | 8GB           | 7 minutes      |
 
-![Ganglia from above experiments](./Group 13/ganglia_config_tuning.png)**Fig.
+![Ganglia from above experiments](./Group%2013/ganglia_config_tuning.png)**Fig.
 3:** *Ganglia dashboard showing resource utilization for each of the above
 experiments*
 
@@ -172,7 +172,7 @@ We first tested out this theory with 5 nodes of the c5 instance. It took about 7
 
 So we decided the increase the number of nodes to keep the execution time down but still keep below the cost of c4. This is where we run into problems with AWS which does not have enough c5 instances at its disposal.
 
-![Issues with AWS](./Group 13/aws_problems.png)
+![Issues with AWS](./Group%2013/aws_problems.png)
 **Fig. 6:** *Issues with AWS*
 
 **Conjecture Land:**

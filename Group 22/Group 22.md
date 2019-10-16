@@ -38,12 +38,12 @@ to do our homework and **make the job at least 25% faster!**.
 ## Analyzing the problem - Searching the bottle neck
 
 Checking Ganglia revealed some oddly behaviour:
-![Ganglia CPU usage of first ](./Group 22/img/ganglia.png)
+![Ganglia CPU usage of first ](./Group%2022/img/ganglia.png)
 
 The job started at 16:44 and was running for 40 minutes. Looking at the CPU usage only a peak can be seen for the last 5
 minutes. During the rest of the time it seems, that the cluster was idle and was doing nothing. The same oddly behaviour can be seen on the spark history server, which shows a huge gap between the different stages:
 
-![Spark History Server inidcates gap between stages](./Group 22/img/spark-history.png)
+![Spark History Server inidcates gap between stages](./Group%2022/img/spark-history.png)
 
 While searching for an explanation, we found people with similar problems e.g  [here (Stackoverflow)](https://stackoverflow.com/questions/36524945/spark-long-delay-between-jobs),
 or [here (Stackoverflow)](https://stackoverflow.com/questions/41062705/reading-multiple-files-from-s3-in-parallel-spark-java).
@@ -118,7 +118,7 @@ Unfortunately not all CSV entries can be accessed with S3 Select. Some of them h
 S3 Select. To be able to process these files anyway we catch client exceptions and use the previous way (downloading the whole file)as fallback solution.
 
 ## Measuring the effects of the optimizations
-![Results of Optimization](./Group 22/img/results-optimization.png)
+![Results of Optimization](./Group%2022/img/results-optimization.png)
 
 As the Spark History Server indicates, the optimizations were a great success. The first optimization reduced the execution
 from 40 minutes to 5 minutes. So the relative improvement is 87%. This is a strong sign, that the default Spark S3 reading
@@ -137,7 +137,7 @@ After already receiving such great results, the S3 Select approach improved it a
 Based on these prices, running a cluster of 1 `m4.large` master node and 20 `m4.8xlarge` core nodes for 3.5 Minutes would
 cost $0.95 - **Our optimized pipeline can process the whole GDelt Dataset for less than a dollar!**
 
-![Ganglia CPU and memory usage](./Group 22/img/ganglia2.png)
+![Ganglia CPU and memory usage](./Group%2022/img/ganglia2.png)
 
 After having a look on Ganglia, we can see that the optimizations have also reduced the CPU and memory usage dramatically.
 Especially the implementation with S3 select, is only using a fraction of the available resources.
@@ -186,14 +186,14 @@ After running the pipline again on the well known 20 x c4.x8large cluster we wer
 1.9 min. Therefore this optimization has actually improved the execution time again by 46%. An incredible results, especially
 when keeping in mind that we have done so many other optimizations before.
 
-![CPU and memory usage](./Group 22/img/ganglia3.png)
+![CPU and memory usage](./Group%2022/img/ganglia3.png)
 
 As Ganglia indicates, now more of the available resources are used. But it seems that there is still potential to use
 the available resources more efficient.
 
 ## Further challenges
 
-![Runtime of different stages](./Group 22/img/history-server-stages.png)
+![Runtime of different stages](./Group%2022/img/history-server-stages.png)
 As the Spark History server indicates the stage which is downloading the files is still by far the most time consuming one.
 Additionally we can see that this stage is separated into 1519 tasks. The 139 executors with 5 cores each can process 695 tasks
 in parallel. This means that on average every executor core has to process 2.2 tasks. Because this value is very small the
@@ -203,7 +203,7 @@ have to wait until the other tasks are finished.
 The following picture describes the situation with simplified numbers. In the situation of the picture 7 tasks are split
 between 3 executor (with 1 core).
 
-![Task Scheduling Problem](./Group 22/img/task-scheduling-problem.png)
+![Task Scheduling Problem](./Group%2022/img/task-scheduling-problem.png)
 
 To reduce the waiting time the number of partitions must be significantly bigger then the number of
 executor cores. So there are basically to approaches either to increase th number of partitions (smaller partitions) or

@@ -26,8 +26,8 @@ When looking at the optimal number of executors, a tradeoff has to be made: on t
 
 ------
 
-![image](./Group 27/graph3.png)
-![image](./Group 27/graph4.png)
+![image](./Group%2027/graph3.png)
+![image](./Group%2027/graph4.png)
 
 Figure 1:  CPU load graphs-Cluster CPU 15 `c4.8xlarge` nodes.
 
@@ -45,7 +45,7 @@ This configuration takes 6.2 minutes. With the current EC2 spot price of around 
 
 ------
 
-![image](./Group 27/ganglia_80executors_1.png)
+![image](./Group%2027/ganglia_80executors_1.png)
 
 Figure 2: CPU graph for a cluster with 20 `c4.8xlarge` nodes.
 

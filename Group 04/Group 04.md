@@ -107,14 +107,14 @@ While we found that we could run on fewer nodes and stay under the time limit, t
 
 To get a feel for what the data is telling us, we plot the runtime in minutes versus the number of segments. Since we ran on clusters of four different sizes, we create graphs for each cluster size.
 
-![](./Group 04/img/gscaling_graphs.png)
+![](./Group%2004/img/gscaling_graphs.png)
 
 ***Figure 1**: Runtime plot for different number of cores.*
 
 
 Looking at the graphs, we observe an increase in execution time as we increase the number of segments, as we might expect. From our limited data, the relationship seems roughly linear.
 
-![](./Group 04/img/gcores.png)
+![](./Group%2004/img/gcores.png)
 
 ***Figure 2**: Runtime plot for different number of cores with regression lines.*
 
@@ -122,7 +122,7 @@ Additionally, we see that the slope of the regression line decreases as we incre
 
 The summary of the linear regression below confirms that both the number of segments and the number of cores significantly influence the runtime. It states that 73.8% of the variation we see in the data is explained by varying our independent variables instead of by errors. Additionally, we can see that both the number of segments and the number of cores is significant with 95% confidence, since the p-values are smaller than 0.05.
 
-![](./Group 04/img/glinear_regression.jpeg)
+![](./Group%2004/img/glinear_regression.jpeg)
 
 ***Figure 3**: Linear regression on runtime versus number of segments and cores.*
 

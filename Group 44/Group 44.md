@@ -47,7 +47,7 @@ Chrome. Our initial RDD and Dataset implementations was further improved to maxi
 the spark options was needed to obtain our best result. The cost involved for each option was analyzed along with a
 best price estimation for different AWS instances configuration.
 
-![Web_interfaces](./Group 44/figures/web_conn.png)
+![Web_interfaces](./Group%2044/figures/web_conn.png)
 
 ***Figure 1*** - Web Interfaces used to monitor our application from AWS cluster: Ganglia (up), Spark History Server (left), Resource Manager (right)
 
@@ -57,7 +57,7 @@ after the `flatMap` operation.
 
 ## RDD Implementation
 Group by the day, this will bring all the data locally to an executor, making it possible to process afterwards.
-![RDD-DAG](./Group 44/figures/rdd.png)
+![RDD-DAG](./Group%2044/figures/rdd.png)
 
 ***Figure 2*** - RDD DAG Visualization
 
@@ -71,7 +71,7 @@ Use a `mutable.HashMap` to calculate the counts and a `mutable.PriorityQueue` wh
 ## Dataset Implementation
 We perform filtering, grouping and counting. Afterwards we use the `Window` class to partition the results and count the top 10.
 
-![Dataset-DAG](./Group 44/figures/dataset.png)
+![Dataset-DAG](./Group%2044/figures/dataset.png)
 
 ***Figure 3*** - Dataset DAG Visualization
 
@@ -190,15 +190,15 @@ The results using a 20 `c4.8xlarge` instances AWS cluster are displayed bellow.
 
 Bellow a couple of print-screens are shown from the Web Interfaces used to monitor the running of our final experiments:
 
-![Spark-hist](./Group 44/figures/final_run_sparkh.png)
+![Spark-hist](./Group%2044/figures/final_run_sparkh.png)
 
 ***Figure 4*** - Spark History Server for the best run (with ID 12) from _Table 2_
 
-![Resource-man](./Group 44/figures/final_run_time.png)
+![Resource-man](./Group%2044/figures/final_run_time.png)
 
 ***Figure 5*** -Application output for the best run (with ID 12) from _Table 2_
 
-![Ganglia](./Group 44/figures/final_run_ganglia.png)
+![Ganglia](./Group%2044/figures/final_run_ganglia.png)
 
 ***Figure 6*** - Ganglia for the final run tests
 
