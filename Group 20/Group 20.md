@@ -27,7 +27,7 @@ Having (apparently) reached our allowed limits, we figured a support ticket coul
 
 ![An error occured when we tried to process your request. You don't have the
 necessary IAM permissions to view that support case. Please view the Support
-documentation to address this issue.](./Group 20/support_error.jpg)
+documentation to address this issue.](./Group%2020/support_error.jpg)
 
 
 # An estimation attempt

@@ -135,7 +135,7 @@ idleness and the average load ratio (number of procs divided by number
 of vCPU's) of the clusters.
 
 ![Comparison of the idleness of the different
-clusters](./Group 01/img/cpu_compare.png){width="110mm"}
+clusters](./Group%2001/img/cpu_compare.png){width="110mm"}
 
 The figure shows that most clusters (besides `6c4.8xlarge`) have a similar level of idleness.
 
@@ -146,7 +146,7 @@ cluster would for a longer time on a high utilization. In the figure above is vi
 part of the computation had a lower utilization then the other clusters.
 
 ![Comparison of the idleness of the different
-clusters](./Group 01/img/cpu_compare.png){width="110mm"}
+clusters](./Group%2001/img/cpu_compare.png){width="110mm"}
 
 In the figure above we can see that `6c4.8xlarge` has a
 lot more processes than vCPU's in the second part of the computation.

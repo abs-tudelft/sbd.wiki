@@ -76,7 +76,7 @@ We make the following conclusions with the above tabulated results
 ### 1.3 Lab1 Metric
 We now fix the cluster parameters that gave us the best runtime (_num-executors_=80,_executor-cores_=4,_executor-memory_=4GB) and attempt to find the most optimal hardware configuration for the cluster. Here we define optimality in context of the proposed Lab1 metric where we set τ=30min and C=$12, being inspired from the assignment requirements:-
 <p align="center">
-  <img src="./Group 11/ET4310_Cost.png">
+  <img src="./Group%2011/ET4310_Cost.png">
 </p>
 <!-- ...![Lab1 Metric](ET4310_Cost.png) -->
 
@@ -114,7 +114,7 @@ We conclude on the following points
 ### A.1 Idle CPU Analysis
 The figure below contains three graphs -- _network\_report_, _cpu\_report_ and _memory\_report_ arranged in a vertical order for a worker node of instance type _c4.8xlarge_. One can notice that the moment the network is done downloading all the data, there is a spike in the CPU and memory usage of the worker node. This indicates that network I/O is slower than the data processing speeds and is a potential bottleneck in improving the performance of the application.
 <p align="center">
-  <img src="./Group 11/c48large-5-network-cpu-mem.png">
+  <img src="./Group%2011/c48large-5-network-cpu-mem.png">
 </p>
 
 

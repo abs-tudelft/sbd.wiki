@@ -21,8 +21,8 @@ Our approach was to first process the entire data-set using the configuration me
 
 In order to properly optimize our configuration, we checked the *Resource Management* to understand the workflow. We observed that our default configuration (**c4.8xlarge** with 20 core nodes) was using *992.38 GB* out of *1.02TB* of memory an only *181* out of *720* cores available. For this reason, we considered that the amount of memory was, indeed, properly chosen. However, the number of processors was too high for the requirement of the application and resulted in plenty of unused cores. Thereby, we considered decreasing the number of nodes we are using in order to reach the price-costs trade-off. Our aim was to succeed in processing the whole data-set within half an hour with low costs.
 
-![Figure 1: Time and Costs with respect to No. Nodes](./Group
-18/plotassginment2.png)
+![Figure 1: Time and Costs with respect to No.
+Nodes](./Group%2018/plotassginment2.png)
 
 In the above figure we display the time and cost with respect to the number of nodes. We performed an analysis for 5, 10, 15 and 20 nodes. We need to mention that the time metric chosen for this plot was minutes and the one for the costs was dollars ($). We could observe that in all cases the data-set is processed in less than 30 minutes, thus we reached our goal. However, we could observe that the processing time for 5 nodes is almost 2 times higher than the one for 10 nodes. However, when looking at the prices, we could observe that the cost for 5 nodes is just $0.3 lower than the cost for 10 nodes. For this reason, we consider that the best trade-off between costs and time would be the configuration with 10 **c4.8xlarge** nodes. The cost for using 10 **c4.8xlarge** nodes would be **$3.08**.
 
