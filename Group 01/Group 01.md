@@ -134,8 +134,8 @@ To compare the different cluster setups we also analyzed the average
 idleness and the average load ratio (number of procs divided by number
 of vCPU's) of the clusters.
 
-![Comparison of the idleness of the different
-clusters](./Group%2001/img/cpu_compare.png){width="110mm"}
+![Comparison of the load ratio of the different
+clusters](./Group%2001/img/load_ratio_compare.png){width="110mm"}
 
 The figure shows that most clusters (besides `6c4.8xlarge`) have a similar level of idleness.
 
