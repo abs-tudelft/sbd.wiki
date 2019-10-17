@@ -57,6 +57,7 @@ after the `flatMap` operation.
 
 ## RDD Implementation
 Group by the day, this will bring all the data locally to an executor, making it possible to process afterwards.
+
 ![RDD-DAG](./Group%2044/figures/rdd.png)
 
 ***Figure 2*** - RDD DAG Visualization
@@ -152,7 +153,8 @@ it is recommended to set them both to the same value, but all the executors' mem
 nodes, so leave some out for them.
 
 ## Kryo Serializer
-[Spark uses by default the standard Java serializer](#https://spark.apache.org/docs/latest/tuning.html#data-serialization).
+[Spark uses by default the standard Java
+serializer](https://spark.apache.org/docs/latest/tuning.html#data-serialization).
 This has a big overhead, so we used the [Kryo Serializer](https://github.com/EsotericSoftware/kryo) which allows better throughput.
 
 ## offHeap enabled
