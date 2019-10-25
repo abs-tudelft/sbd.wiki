@@ -84,6 +84,7 @@ We used the required configuration of 1 single master node and 20 core nodes on 
 	spark-submit --deploy-mode cluster --class Lab1_DataFrame --driver-memory 16G --executor-memory 42G numexecutors 20 --executor-cores 36
     ```
    Execution result:
+
    | lapsed time | Execution time |
    |--|--|
    | 10mins |  6.9mins
@@ -94,6 +95,7 @@ We used the required configuration of 1 single master node and 20 core nodes on 
 	spark-submit --deploy-mode cluster --class Lab1_DataFrame --driver-memory 16G --executor-memory 7G --num-executors 140 --executor-core 5
     ```
 	Execution result:
+
    |  Elapsed time | Execution time
    |--|--|
    | 7mins | 5.6mins
